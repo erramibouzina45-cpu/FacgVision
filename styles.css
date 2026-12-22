@@ -1,0 +1,114 @@
+/* ====================================================================
+   FACG-Vision — Feuille de styles principale (Hors Ligne)
+   ==================================================================== */
+
+.sb-scroll::-webkit-scrollbar { width: 6px; }
+    .sb-scroll::-webkit-scrollbar-track { background: transparent; }
+    .sb-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 999px; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(16,42,67,.18); border-radius: 999px; }
+
+    /* Fond « mesh » crème — haute finance : voiles navy / cuivre sur base crème */
+    .app-bg {
+      background:
+        radial-gradient(1100px 520px at 88% -8%, rgba(37, 99, 235, 0.07), transparent 60%),
+        radial-gradient(900px 480px at -6% 38%, rgba(176, 118, 74, 0.10), transparent 55%),
+        radial-gradient(700px 420px at 55% 115%, rgba(16, 42, 67, 0.06), transparent 60%),
+        #f7f4ee;
+    }
+    /* Écran de connexion : photographie Unsplash (skyline au crépuscule)
+       sous un voile navy très sombre — lisibilité garantie du texte */
+    .auth-bg {
+      background:
+        radial-gradient(900px 460px at 80% -10%, rgba(37, 99, 235, 0.22), transparent 60%),
+        radial-gradient(760px 420px at 8% 105%, rgba(201, 162, 39, 0.14), transparent 55%),
+        linear-gradient(115deg, rgba(7, 15, 29, 0.97) 0%, rgba(11, 31, 51, 0.91) 45%, rgba(16, 42, 67, 0.80) 100%),
+        url('https://images.unsplash.com/photo-1444723121867-7a241cacace9?q=80&w=2000&auto=format&fit=crop') center / cover no-repeat,
+        url('../assets/bg-skyline.svg') center / cover no-repeat,
+        #070f1d;
+    }
+    .auth-grid {
+      background-image: linear-gradient(rgba(148,163,184,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.08) 1px, transparent 1px);
+      background-size: 42px 42px;
+      -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 74%);
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 74%);
+    }
+    @keyframes floatOrb { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-18px) scale(1.06); } }
+    .orb { animation: floatOrb 9s ease-in-out infinite; }
+
+    /* Échec de connexion : secousse sobre du formulaire (retour visuel « refus »).
+     Désactivée de fait par prefers-reduced-motion (règle globale plus bas). */
+    @keyframes authShake {
+      0%, 100% { transform: translateX(0); }
+      20%      { transform: translateX(-7px); }
+      40%      { transform: translateX(6px); }
+      60%      { transform: translateX(-4px); }
+      80%      { transform: translateX(2px); }
+    }
+    .auth-shake { animation: authShake .45s cubic-bezier(.36,.07,.19,.97) both; }
+
+    /* Bandeau ticker de marché */
+    .ticker-track { display: flex; width: max-content; animation: tickerScroll 38s linear infinite; will-change: transform; }
+    .ticker:hover .ticker-track { animation-play-state: paused; }
+    @keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* Apparition des sections au scroll — fade-in-up sobre (« banque d'investissement »).
+       Piloté par IntersectionObserver (script en bas de page) : la classe .is-visible
+       est ajoutée dès que l'élément entre dans le viewport. */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1); transition-delay: var(--rv-delay, 0ms); will-change: opacity, transform; }
+    .reveal.is-visible { opacity: 1; transform: none; }
+
+    /* Animations des graphiques SVG */
+    .chart-anim { stroke-dasharray: 1; stroke-dashoffset: 1; animation: chartDraw 1.5s cubic-bezier(.4,0,.2,1) .15s forwards; }
+    @keyframes chartDraw { to { stroke-dashoffset: 0; } }
+    .chart-area { opacity: 0; animation: chartFade .9s ease-out .8s forwards; }
+    @keyframes chartFade { to { opacity: 1; } }
+    .chart-dot:hover circle:last-child { r: 6; }
+
+    /* Lignes du tableau de documents */
+    .doc-row { transition: background-color .2s ease, box-shadow .25s ease; }
+    .doc-row:hover { box-shadow: inset 3px 0 0 0 #2563eb; }
+
+    /* Notifications */
+    @keyframes toast-in  { from { opacity: 0; transform: translateY(-8px) scale(.97); } to { opacity: 1; transform: none; } }
+    @keyframes toast-out { from { opacity: 1; } to { opacity: 0; transform: translateY(-8px); } }
+
+    .toast.hide { animation: toast-out .25s ease-in forwards; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+      .chart-anim { stroke-dashoffset: 0; }
+      .chart-area { opacity: 1; }
+    }
+
+/* Cloisonnement visuel par rôle, périmètre et verrouillage */
+body[data-role="emetteur"] .admin-only,
+    body[data-role="admin"] .emetteur-only,
+    body:not([data-role]) .admin-only,
+    body:not([data-role]) .emetteur-only,
+    body[data-role="souscripteur"] .admin-only,
+    body[data-role="souscripteur"] .emetteur-only,
+    body[data-role="souscripteur"] .no-souscripteur,
+    body:not([data-role="souscripteur"]) .souscripteur-only { display: none !important; }
+    /* v2.5 — blocs propres à un périmètre : visibles seulement si le périmètre actif correspond */
+    body:not([data-scope="OCP SA"]) .scope-ocp-only { display: none !important; }
+    body:not([data-scope="all"]) .scope-all-only { display: none !important; }
+    body[data-role="admin"] .doc-ai { display: none !important; }
+    /* v2.7 — actions verrouillées tant que l'Administration n'a pas accepté la demande unique */
+    body[data-access="locked"] #btnAddDoc,
+    body[data-access="locked"] #dropzone,
+    body[data-access="locked"] #btnExportPdf,
+    body[data-access="locked"] #pfExportCsv,
+    body[data-access="locked"] #anExportCsv,
+    body[data-access="locked"] #rpGrid [data-rp],
+    body[data-access="locked"] #docsTbody .doc-dl,
+    body[data-access="locked"] #docsTbody .doc-ai,
+    body[data-access="locked"] #docsTbody .doc-sync-btn,
+    body[data-access="locked"] #syncBar [data-sync-act],
+    body[data-access="locked"] #btnPreviewDownload { opacity: .45; cursor: not-allowed; filter: grayscale(.35); }
+    /* v3.0 — mise en évidence d'un résultat de la recherche globale */
+    @keyframes searchPulse { 0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, .55); } 100% { box-shadow: 0 0 0 16px rgba(212, 175, 55, 0); } }
+    .search-hit { outline: 2px solid #d4af37; outline-offset: 3px; border-radius: .75rem; animation: searchPulse 1.6s ease-out 2; }
+    tr.search-hit { outline-offset: -2px; border-radius: 0; background: rgba(212, 175, 55, .16) !important; }
