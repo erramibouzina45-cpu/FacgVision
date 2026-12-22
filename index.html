@@ -1,0 +1,2353 @@
+<!DOCTYPE html>
+<!--
+  ════════════════════════════════════════════════════════════════════
+  FACG-Vision · Analyse les Emprunts Obligataires — v2.2
+  Édition Institutionnelle — design « banque d'investissement »
+  ────────────────────────────────────────────────────────────────────
+  1. PALETTE HAUTE FINANCE : bleu nuit profond (navy), accents
+     dorés/cuivrés (gold / copper), gris ardoise, fond crème.
+  2. PHOTOGRAPHIE : bannières Unsplash haute qualité (quartiers
+     d'affaires, artisanat marocain, salle de conseil) toujours
+     recouvertes d'overlays sombres pour la lisibilité du texte.
+  3. MICRO-INTERACTIONS SOBRES : fade-in-up au scroll (Intersection-
+     Observer), transitions 300 ms ease-in-out, survol léger des
+     cartes avec ombre adoucie.
+  4. GLASSMORPHISM TRÈS SUBTIL : réservé aux widgets de données
+     (classe .glass-widget, uniquement dans « Analyse de Marché »).
+  5. BRANDING : le profil affiche « FACG-Vision — Analyse les
+     Emprunts Obligataires » avec les initiales « FV ».
+  6. AUTHENTIFICATION STRICTE (v2.2) : accès mono-compte. Seule la
+     combinaison Facgvision@entreprise.com / Azerty45@@@ ouvre la
+     session via l'onglet « Se connecter ». Toute autre saisie bloque
+     l'accès et affiche le message rouge « Votre e-mail ou votre mot
+     de passe est incorrect » (masqué par défaut, texte exact conforme).
+     L'onglet « Inscription » est conservé À L'IDENTIQUE (structure et
+     styles d'origine) ; seule sa logique de soumission reste bloquée
+     par la politique mono-compte — voir module AUTHENTIFICATION STRICTE.
+  ────────────────────────────────────────────────────────────────────
+  v2.3 — MODULES AJOUTÉS (structure de navigation inspirée d'Emissia) :
+  Portefeuille · Analyse de Rendement · Gestion des Risques · Prévisions ·
+  Rapports · Documentation. Tout l'existant (authentification, clé API IA,
+  référentiel, communiqués, export PDF) est conservé à l'identique.
+  ──────────────────────────────────────────────────────────────────
+  v2.4 — ESPACES CLOISONNÉS : le choix « Espace Émetteur » / « Espace
+  Administrateur » n'existe QUE sur l'écran de connexion. Une fois connecté,
+  aucun basculement n'est possible (déconnexion obligatoire).
+  · Administrateur : données de toutes les sociétés émettrices, configuration
+    complète de la clé API IA, réception et décision des demandes d'émission.
+  · Émetteur : uniquement ses propres données, aucune trace de la clé API
+    (l'IA fonctionne de façon transparente avec la clé de l'administrateur),
+    envoi et suivi des demandes de lancement d'emprunt obligataire.
+  ────────────────────────────────────────────────────────────────────
+  v2.6 — SYNCHRONISATION DES MODULES (Étape 2) : chaque document importé dans
+  la Bibliothèque de Fichiers alimente automatiquement les modules concernés
+  (Nouvel Emprunt, Tableau de bord, Portefeuille, Analyse de Marché / de Rendement,
+  Gestion des Risques, Prévisions, Rapports, Génération de Documents). Un badge
+  par fichier indique les modules mis à jour ; l'Émetteur peut activer un fichier
+  comme source unique, rétablir la fusion automatique ou réinitialiser les données.
+  ════════════════════════════════════════════════════════════════════
+  v2.8 — ESPACE SOUSCRIPTEUR (Investisseur · Banque d'affaires) : troisième
+  espace, choisi sur l'écran de connexion à côté des espaces Émetteur et
+  Administrateur. Lecture seule des résultats de l'émetteur + module
+  « Souscription » : sélecteur du nombre de tranches (1 à 5), scénarios de
+  répartition et scénarios de taux. Compte : souscripteur@facg-vision.com.
+-->
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FACG-Vision — Analyse les Emprunts Obligataires</title>
+  <meta name="description" content="FACG-Vision, plateforme premium d'analyse des emprunts obligataires : saisie des émissions, analytique de marché (courbe des taux, spreads, MASI), gestion des risques, référentiel documentaire AMMC et génération de communiqués.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23102a43'/%3E%3Ctext x='16' y='21' font-family='Arial' font-size='12' font-weight='bold' fill='%23e6cf8a' text-anchor='middle'%3EFV%3C/text%3E%3C/svg%3E">
+  <!-- Configuration PWA (Installation & Mode Hors Ligne) -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#102a43">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FACG-Vision">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./js/tailwind-config.js"></script>
+
+  <!-- Polices Inter + JetBrains Mono (CDN Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome (CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="./css/offline-fallback.css">
+  <link rel="stylesheet" href="./css/styles.css">
+  <style type="text/tailwindcss">
+    @layer components {
+      .field-label   { @apply block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5; }
+      .field-input   { @apply w-full rounded-lg border border-slate-300/90 bg-white/90 px-3 py-2.5 text-sm text-navy-900 placeholder-slate-400 shadow-sm transition duration-200 hover:border-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/25 focus:outline-none; }
+      .field-hint    { @apply mt-1.5 text-[11px] text-slate-500 flex items-center gap-1.5; }
+      .icon-chip     { @apply w-9 h-9 shrink-0 rounded-lg bg-navy-50 text-navy-700 flex items-center justify-center text-sm ring-1 ring-navy-200/50; }
+      .num           { @apply font-mono tabular-nums tracking-tight; }
+      .card          { @apply rounded-2xl border border-slate-200/70 bg-white/95 shadow-card transition-all duration-300 ease-in-out will-change-transform; }
+      .card-hover    { @apply hover:shadow-lift hover:-translate-y-1 hover:border-gold-300/60; }
+      /* Glassmorphism très subtil — réservé aux widgets de données (Analyse de Marché) */
+      .glass-widget  { @apply bg-white/60 backdrop-blur-2xl border border-white/70 !important; }
+      .btn-primary   { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-blue-600 to-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-700/30 transition-all duration-300 ease-in-out hover:from-blue-500 hover:to-blue-700 hover:shadow-lg hover:shadow-blue-700/40 hover:-translate-y-px active:scale-[.98] active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40 disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100; }
+      .btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300/90 bg-white/85 backdrop-blur px-5 py-2.5 text-sm font-semibold text-navy-800 shadow-sm transition-all duration-300 ease-in-out hover:bg-white hover:border-slate-400 hover:shadow-md hover:-translate-y-px active:scale-[.98] active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-navy-500/30; }
+      .badge-chip    { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap; }
+      .td            { @apply px-5 py-3.5 align-middle; }
+      .doc-action    { @apply w-8 h-8 inline-flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-navy-50 hover:text-blue-700 hover:border-blue-300 hover:shadow-sm transition-all duration-300 ease-in-out active:scale-95; }
+      .skeleton-bar  { @apply h-2.5 rounded-full bg-slate-200/80; }
+      .nav-link      { @apply relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/[0.06] hover:text-white transition-all duration-300 ease-in-out; }
+      .nav-link.active { @apply bg-white/[0.09] text-white shadow-inner; }
+      .nav-link.active .nav-ico { @apply text-gold-300; }
+      .nav-extra     { @apply relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/[0.06] hover:text-white transition-all duration-300 ease-in-out cursor-pointer; }
+      .status        { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap; }
+      .status .dot   { @apply w-1.5 h-1.5 rounded-full shrink-0; }
+      .status-ok      { @apply bg-emerald-50 text-emerald-700 ring-1 ring-emerald-300/60; } .status-ok .dot { @apply bg-emerald-500; }
+      .status-warn    { @apply bg-amber-50 text-amber-700 ring-1 ring-amber-300/60; }  .status-warn .dot { @apply bg-amber-500 animate-pulse; }
+      .status-info    { @apply bg-blue-50 text-blue-700 ring-1 ring-blue-300/60; }     .status-info .dot { @apply bg-blue-500; }
+      .status-neutral { @apply bg-slate-100 text-slate-600 ring-1 ring-slate-300/50; } .status-neutral .dot { @apply bg-slate-400; }
+      .stat-chip     { @apply inline-flex items-center gap-2 rounded-xl bg-navy-50/70 ring-1 ring-navy-200/60 px-3 py-2; }
+      .ticker-group  { @apply inline-flex items-center; }
+      /* v2.3 — composants des nouveaux modules (même palette) */
+      .status-danger { @apply bg-red-50 text-red-700 ring-1 ring-red-300/60; } .status-danger .dot { @apply bg-red-500; }
+      .seg           { @apply inline-flex items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-slate-500 hover:text-navy-900 transition-all duration-300 ease-in-out cursor-pointer; }
+      .seg.active    { @apply bg-white text-navy-900 shadow-sm; }
+      .chip-filter   { @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/80 px-3 py-1 text-[11px] font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-700 transition-all duration-300 ease-in-out cursor-pointer; }
+      .chip-filter.active { @apply bg-navy-900 text-white border-navy-900 hover:text-white; }
+      .metric        { @apply rounded-xl bg-navy-50/70 ring-1 ring-navy-200/60 px-4 py-3; }
+      .metric-label  { @apply text-[11px] font-semibold uppercase tracking-wider text-slate-500; }
+      .metric-val    { @apply mt-1 text-xl font-bold text-navy-900 num; }
+      .pf-table .td { @apply px-3; }
+      .pf-table td.num { @apply whitespace-nowrap; }
+    }
+        .toast      { @apply flex items-start gap-3 w-[min(22rem,calc(100vw-2rem))] bg-white/95 backdrop-blur-xl rounded-xl shadow-lift border border-slate-200/80 px-4 py-3; animation: toast-in .25s ease-out; }
+  </style>
+    <!-- Règles de cloisonnement chargées via ./css/styles.css -->
+
+  <!-- Export PDF réel (html2pdf.js) & Extraction texte PDF (PDF.js) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+</head>
+
+<body class="text-slate-800 font-sans antialiased">
+
+  <!-- ==================== AUTHENTIFICATION (ÉCRAN PREMIUM) ==================== -->
+  <div id="authContainer" class="min-h-screen flex items-center justify-center auth-bg p-4 sm:p-6 relative overflow-hidden">
+    <div class="absolute inset-0 auth-grid" aria-hidden="true"></div>
+    <div class="orb absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-600/20 blur-3xl" aria-hidden="true"></div>
+    <div class="orb absolute -bottom-32 -right-16 w-[28rem] h-[28rem] rounded-full bg-gold-500/10 blur-3xl" style="animation-delay: 2.5s" aria-hidden="true"></div>
+
+    <div class="relative w-full max-w-4xl reveal">
+      <div class="absolute -inset-1 bg-gradient-to-br from-blue-600/25 via-transparent to-gold-500/25 rounded-[28px] blur-xl" aria-hidden="true"></div>
+
+      <div class="relative bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden grid md:grid-cols-[1fr_1.1fr]">
+        <!-- Panneau de marque -->
+        <div class="hidden md:flex flex-col justify-between bg-gradient-to-br from-navy-950 via-navy-900 to-blue-950 p-8 relative overflow-hidden">
+          <div class="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-blue-600/20 blur-3xl" aria-hidden="true"></div>
+          <div class="relative">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-blue-800 text-white flex items-center justify-center shadow-lg shadow-blue-900/50 ring-1 ring-gold-400/40">
+                <i class="fa-solid fa-chart-pie text-lg"></i>
+              </span>
+              <div>
+                <p class="text-white font-extrabold tracking-tight leading-tight">FACG-Vision</p>
+                <p class="text-[10px] text-slate-400 uppercase tracking-widest leading-tight">Finance, Audit &amp; Contrôle de Gestion</p>
+              </div>
+            </div>
+            <div class="mt-10">
+              <p class="text-2xl font-bold text-white leading-snug">Le pilotage des émissions obligataires, <span class="text-gold-300">de la saisie au communiqué.</span></p>
+              <ul class="mt-8 space-y-4 text-sm text-slate-300">
+                <li class="flex items-center gap-3"><span class="w-8 h-8 rounded-lg bg-white/5 ring-1 ring-white/10 flex items-center justify-center text-gold-300"><i class="fa-solid fa-chart-line text-xs"></i></span>Suivi des encours, flux et échéances</li>
+                <li class="flex items-center gap-3"><span class="w-8 h-8 rounded-lg bg-white/5 ring-1 ring-white/10 flex items-center justify-center text-gold-300"><i class="fa-solid fa-chart-area text-xs"></i></span>Courbe des taux &amp; spreads de crédit</li>
+                <li class="flex items-center gap-3"><span class="w-8 h-8 rounded-lg bg-white/5 ring-1 ring-white/10 flex items-center justify-center text-gold-300"><i class="fa-solid fa-shield-halved text-xs"></i></span>Conformité AMMC &amp; archivage légal</li>
+              </ul>
+            </div>
+          </div>
+          <!-- Bandeau photographique — identité marocaine (fontaine en zellige, Unsplash) -->
+          <div class="relative mt-8 rounded-2xl overflow-hidden ring-1 ring-white/10 hidden lg:block">
+            <img src="https://images.unsplash.com/photo-1539020140153-e479b8c22e70?q=80&w=1200&auto=format&fit=crop"
+                 alt="Fontaine en zellige, artisanat marocain traditionnel"
+                 class="w-full h-36 object-cover" onerror="this.onerror=null;this.src='./assets/bg-casablanca.svg'">
+            <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/20 to-transparent" aria-hidden="true"></div>
+            <p class="absolute bottom-2.5 left-3.5 text-[10px] font-bold uppercase tracking-widest text-gold-300">Casablanca · Royaume du Maroc</p>
+          </div>
+          <div class="relative mt-10 flex items-center justify-between">
+            <span class="badge-chip bg-gold-500/15 text-gold-300 ring-1 ring-gold-400/30">v2.2 · Édition Institutionnelle</span>
+            <p class="text-[10px] text-slate-500">Environnement de démonstration</p>
+          </div>
+        </div>
+
+        <!-- Panneau de connexion -->
+        <div class="p-6 sm:p-8">
+          <div class="md:hidden flex items-center gap-3 mb-6">
+            <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-navy-900 to-blue-800 text-white flex items-center justify-center shadow-lg ring-1 ring-gold-400/40">
+              <i class="fa-solid fa-chart-pie text-lg"></i>
+            </span>
+            <div>
+              <p class="text-navy-950 font-extrabold tracking-tight leading-tight">FACG-Vision</p>
+              <p class="text-[10px] text-slate-500 uppercase tracking-widest leading-tight">Finance, Audit &amp; Contrôle de Gestion</p>
+            </div>
+          </div>
+
+          <!-- Onglets Login/Signup -->
+          <div class="flex border-b border-slate-200 mb-6">
+            <button id="tabLogin" class="flex-1 pb-3 text-sm font-bold text-blue-700 border-b-2 border-blue-700 transition">Se connecter</button>
+            <button id="tabSignup" class="flex-1 pb-3 text-sm font-semibold text-slate-400 border-b-2 border-transparent hover:text-navy-700 transition">Inscription</button>
+          </div>
+
+          <!-- Formulaire de Connexion — authentification stricte.
+               L'attribut novalidate désactive la validation native du navigateur :
+               CHAQUE soumission est interceptée en JavaScript (e.preventDefault())
+               puis comparée exactement aux identifiants autorisés. -->
+          <form id="loginForm" class="space-y-5" novalidate>
+            <!-- v2.4 — Choix de l'espace : UNIQUEMENT ici (aucun sélecteur dans la plateforme) -->
+            <fieldset class="border-0 p-0 m-0 min-w-0">
+              <legend class="field-label">Espace d'accès</legend>
+              <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100/80 p-1 ring-1 ring-slate-200/80" role="radiogroup" aria-label="Choix de l'espace">
+                <label class="cursor-pointer block">
+                  <input type="radio" name="espace" value="emetteur" class="peer sr-only" checked>
+                  <span class="flex flex-col items-center gap-1 rounded-lg px-2 py-2.5 text-center text-xs font-semibold text-slate-500 ring-1 ring-transparent transition duration-200 hover:text-navy-800 peer-checked:bg-gradient-to-b peer-checked:from-navy-800 peer-checked:to-navy-950 peer-checked:text-white peer-checked:shadow-md peer-checked:ring-gold-400/50 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-600">
+                    <i class="fa-solid fa-building-columns text-sm"></i>Espace Émetteur
+                  </span>
+                </label>
+                <label class="cursor-pointer block">
+                  <input type="radio" name="espace" value="admin" class="peer sr-only">
+                  <span class="flex flex-col items-center gap-1 rounded-lg px-2 py-2.5 text-center text-xs font-semibold text-slate-500 ring-1 ring-transparent transition duration-200 hover:text-navy-800 peer-checked:bg-gradient-to-b peer-checked:from-navy-800 peer-checked:to-navy-950 peer-checked:text-white peer-checked:shadow-md peer-checked:ring-gold-400/50 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-600">
+                    <i class="fa-solid fa-user-shield text-sm"></i>Espace Administrateur
+                  </span>
+                </label>
+                <label class="cursor-pointer block">
+                  <input type="radio" name="espace" value="souscripteur" class="peer sr-only">
+                  <span class="flex flex-col items-center gap-1 rounded-lg px-2 py-2.5 text-center text-xs font-semibold text-slate-500 ring-1 ring-transparent transition duration-200 hover:text-navy-800 peer-checked:bg-gradient-to-b peer-checked:from-navy-800 peer-checked:to-navy-950 peer-checked:text-white peer-checked:shadow-md peer-checked:ring-gold-400/50 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-600">
+                    <i class="fa-solid fa-chart-pie text-sm"></i>Espace Souscripteur
+                  </span>
+                </label>
+              </div>
+              <p id="espaceHint" class="field-hint mt-2"><i class="fa-solid fa-circle-info text-slate-400"></i><span></span></p>
+            </fieldset>
+            <div>
+              <label class="field-label" for="loginEmail">Email professionnel</label>
+              <div class="relative">
+                <i class="fa-solid fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input id="loginEmail" name="email" type="email" class="field-input pl-9"
+                       placeholder="nom@entreprise.com" autocomplete="username"
+                       spellcheck="false" autocapitalize="none" autocorrect="off">
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500" for="loginPassword">Mot de passe</label>
+                <a href="#" data-toast="La réinitialisation est désactivée : contactez l'administrateur du compte." class="text-[10px] text-blue-600 hover:underline">Oublié ?</a>
+              </div>
+              <div class="relative">
+                <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input id="loginPassword" name="password" type="password" class="field-input pl-9"
+                       placeholder="••••••••" autocomplete="current-password">
+              </div>
+            </div>
+            <button type="submit" class="btn-primary w-full !py-3 shadow-md mt-2">Accéder à la plateforme<i class="fa-solid fa-arrow-right-to-bracket text-xs opacity-80"></i></button>
+
+            <!-- Message d'erreur : masqué par défaut (classe hidden) et affiché
+                 UNIQUEMENT en cas d'échec de la connexion — texte exact imposé. -->
+            <p id="loginError" role="alert" class="hidden text-red-500 font-medium mt-3">Votre e-mail ou votre mot de passe est incorrect</p>
+
+            <p class="text-center text-[10px] text-slate-400 pt-1">Espace de démonstration — aucune donnée réelle n'est traitée.</p>
+          </form>
+
+          <!-- Formulaire d'Inscription -->
+          <form id="signupForm" class="space-y-4 hidden">
+            <div>
+              <label class="field-label">Nom de l'entreprise</label>
+              <div class="relative">
+                <i class="fa-solid fa-building absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" required class="field-input pl-9" placeholder="Ex: OCP SA">
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Email professionnel (Admin)</label>
+              <div class="relative">
+                <i class="fa-solid fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="email" required class="field-input pl-9" placeholder="contact@entreprise.com">
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Mot de passe</label>
+              <div class="relative">
+                <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="password" required class="field-input pl-9" placeholder="••••••••">
+              </div>
+            </div>
+            <button type="submit" class="btn-primary w-full !py-3 shadow-md mt-2">Créer mon espace</button>
+            <p class="text-center text-[10px] text-slate-400 pt-1">Espace de démonstration — aucune donnée réelle n'est traitée.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONTENEUR PRINCIPAL DE L'APPLICATION ==================== -->
+  <div id="appContainer" class="hidden">
+
+      <!-- Sidebar / Navigation -->
+      <aside id="sidebar" aria-label="Navigation principale"
+             class="fixed inset-y-0 left-0 z-40 w-72 -translate-x-full lg:translate-x-0 transition-transform duration-300 bg-gradient-to-b from-navy-950 via-navy-900 to-navy-950 text-slate-300 flex flex-col">
+
+        <!-- Marque -->
+        <div class="flex items-center justify-between gap-3 px-5 py-5 border-b border-white/10 relative">
+          <a href="#tableau-de-bord" class="flex items-center gap-3 group">
+            <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-blue-800 text-white flex items-center justify-center shadow-lg shadow-blue-600/30 ring-1 ring-gold-400/40 group-hover:shadow-glowblue transition-shadow duration-300">
+              <i class="fa-solid fa-chart-pie text-lg"></i>
+            </span>
+            <span>
+              <span class="block text-white font-bold tracking-tight leading-tight">FACG-Vision</span>
+              <span class="block text-[11px] text-slate-400 leading-tight">Opérations obligataires</span>
+            </span>
+          </a>
+          <button id="btnCloseSidebar" class="lg:hidden w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition" aria-label="Fermer le menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 overflow-y-auto sb-scroll px-3 py-4 space-y-1">
+          <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Navigation</p>
+
+          <a href="#tableau-de-bord" data-title="Tableau de bord" aria-current="page"
+             class="nav-link active group">
+            <i class="fa-solid fa-gauge-high w-5 text-center text-slate-400 group-hover:text-blue-300 transition nav-ico"></i>
+            <span>Tableau de bord</span>
+          </a>
+          <a href="#souscription" data-title="Souscription — Tranches &amp; scénarios"
+             class="nav-link group souscripteur-only">
+            <i class="fa-solid fa-layer-group w-5 text-center text-slate-400 group-hover:text-blue-300 transition nav-ico"></i>
+            <span>Souscription</span>
+          </a>
+          <a href="#demandes-recues" data-title="Demandes d'émissions reçues"
+             class="nav-link group admin-only">
+            <i class="fa-solid fa-inbox w-5 text-center text-slate-400 group-hover:text-blue-300 transition nav-ico"></i>
+            <span>Demandes d'émissions</span>
+            <span id="navPendingBadge" class="hidden ml-auto min-w-[1.25rem] rounded-full bg-gold-500 px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-navy-950">0</span>
+          </a>
+          <a href="#offres-souscription" data-title="Sélection des Offres de Souscription"
+             class="nav-link group souscripteur-only">
+            <i class="fa-solid fa-handshake w-5 text-center text-slate-400 group-hover:text-blue-300 transition nav-ico"></i>
+            <span>Sélection des Offres</span>
+          </a>
+          <a href="#referentiel" data-title="Bibliothèque de Fichiers"
+             class="nav-link group no-souscripteur">
+            <i class="fa-solid fa-folder-open w-5 text-center text-slate-400 group-hover:text-blue-300 transition nav-ico"></i>
+            <span>Bibliothèque de Fichiers</span>
+          </a>
+          <a href="#nouvel-emprunt" data-title="Nouvel Emprunt Obligataire"
+             class="nav-link group no-souscripteur">
+            <i class="fa-solid fa-file-circle-plus w-5 text-center text-slate-400 group-hover:text-blue-300 transition nav-ico"></i>
+            <span>Nouvel Emprunt Obligataire</span>
+          </a>
+          <a href="#marche-analyste" data-title="Analyse de Marché"
+             class="nav-link group">
+            <i class="fa-solid fa-chart-line w-5 text-center text-slate-400 group-hover:text-blue-300 transition nav-ico"></i>
+            <span>Analyse de Marché</span>
+          </a>
+          <a href="#portefeuille" data-title="Portefeuille"
+             class="nav-link group">
+            <i class="fa-solid fa-briefcase w-5 text-center text-slate-400 group-hover:text-blue-300 transition nav-ico"></i>
+            <span>Portefeuille</span>
+          </a>
+          <a href="#analyse" data-title="Analyse de Rendement"
+             class="nav-link group">
+            <i class="fa-solid fa-magnifying-glass-chart w-5 text-center text-slate-400 group-hover:text-blue-300 transition nav-ico"></i>
+            <span>Analyse de Rendement</span>
+          </a>
+          <a href="#risques" data-title="Gestion des Risques"
+             class="nav-link group">
+            <i class="fa-solid fa-shield-halved w-5 text-center text-slate-400 group-hover:text-blue-300 transition nav-ico"></i>
+            <span>Gestion des Risques</span>
+          </a>
+          <a href="#scenarios" data-title="Scénarios"
+             class="nav-link group emetteur-only">
+            <i class="fa-solid fa-code-branch w-5 text-center text-slate-400 group-hover:text-blue-300 transition nav-ico"></i>
+            <span>Scénarios</span>
+          </a>
+          <a href="#previsions" data-title="Prévisions"
+             class="nav-link group">
+            <i class="fa-solid fa-chart-column w-5 text-center text-slate-400 group-hover:text-blue-300 transition nav-ico"></i>
+            <span>Prévisions</span>
+          </a>
+          <a href="#rapports" data-title="Rapports"
+             class="nav-link group">
+            <i class="fa-solid fa-file-lines w-5 text-center text-slate-400 group-hover:text-blue-300 transition nav-ico"></i>
+            <span>Rapports</span>
+          </a>
+          <a href="#generer-documents" data-title="Générer Documents"
+             class="nav-link group no-souscripteur">
+            <i class="fa-solid fa-file-export w-5 text-center text-slate-400 group-hover:text-blue-300 transition nav-ico"></i>
+            <span>Générer Documents</span>
+          </a>
+
+          <p class="px-3 pt-5 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Général</p>
+          <a href="#" data-open-api-modal class="nav-extra group admin-only">
+            <i class="fa-solid fa-gear w-5 text-center text-slate-400 group-hover:text-blue-300 transition"></i>
+            <span>Paramètres</span>
+          </a>
+          <a href="#documentation" data-title="Documentation"
+             class="nav-link group">
+            <i class="fa-solid fa-book-open w-5 text-center text-slate-400 group-hover:text-blue-300 transition nav-ico"></i>
+            <span>Documentation</span>
+          </a>
+          <a href="#" data-toast="Le centre d'aide sera disponible prochainement." class="nav-extra group">
+            <i class="fa-solid fa-circle-question w-5 text-center text-slate-400 group-hover:text-blue-300 transition"></i>
+            <span>Aide &amp; Support</span>
+          </a>
+        </nav>
+
+        <!-- Pied de sidebar -->
+        <div class="px-3 pb-4 space-y-3">
+          <!-- v2.5 — Administrateur : filtre d'émetteur (remplace le bloc figé « Opération courante OCP ») -->
+          <div id="adminScopeBox" class="admin-only rounded-xl bg-white/[0.06] border border-white/10 p-4 hover:bg-white/[0.09] transition-colors duration-200">
+            <label for="adminIssuerFilter" class="text-[10px] uppercase tracking-widest text-slate-400 font-bold flex items-center gap-1.5"><i class="fa-solid fa-filter text-gold-300"></i>Périmètre d'analyse</label>
+            <select id="adminIssuerFilter" class="mt-2 w-full rounded-lg border border-white/15 bg-navy-900 px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-gold-400/60"></select>
+            <p id="adminScopeSummary" class="mt-2 text-[11px] text-slate-300 leading-snug"></p>
+          </div>
+          <div class="emetteur-only rounded-xl bg-white/[0.06] border border-white/10 p-4 hover:bg-white/[0.09] transition-colors duration-200">
+            <p class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Opération courante</p>
+            <p id="sbOpName" class="mt-1.5 text-sm font-semibold text-white leading-snug">OCP — Émission N° 028/2024</p>
+            <p class="mt-1.5 text-[11px] text-slate-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-file-pdf text-red-400"></i> 1 document de référence lié
+            </p>
+          </div>
+          <div class="rounded-xl bg-white/[0.06] border border-white/10 p-4 hover:bg-white/[0.09] transition-colors duration-200">
+            <p class="text-xs font-semibold text-white flex items-center gap-2">
+              <i class="fa-solid fa-circle-question text-gold-300"></i> Besoin d'aide ?
+            </p>
+            <p class="mt-1 text-[11px] text-slate-400 leading-relaxed">Consultez la documentation AMMC ou contactez le support opérationnel.</p>
+            <button data-toast="Un conseiller va vous répondre dans quelques instants."
+                    class="mt-3 w-full text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-lg py-2 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+              Contacter le support
+            </button>
+          </div>
+          <p class="px-1 text-[10px] text-slate-500">FACG-Vision v2.2 — Édition Institutionnelle</p>
+        </div>
+      </aside>
+
+      <!-- Overlay mobile -->
+      <div id="sidebarOverlay" class="fixed inset-0 z-30 bg-navy-950/60 backdrop-blur-sm hidden lg:hidden"></div>
+
+      <!-- Contenu principal de la page -->
+      <div class="lg:pl-72 min-h-screen flex flex-col app-bg">
+
+        <!-- Header -->
+        <header class="sticky top-0 z-20 bg-white/75 backdrop-blur-xl border-b border-white/60 shadow-sm">
+          <div class="flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3">
+            <button id="btnMenu" class="lg:hidden w-10 h-10 shrink-0 rounded-lg border border-slate-200 text-navy-800 hover:bg-slate-50 transition" aria-label="Ouvrir le menu de navigation">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="min-w-0">
+              <h1 id="pageTitle" class="text-base sm:text-lg font-bold text-navy-900 truncate leading-tight">Tableau de bord</h1>
+              <p id="spaceLabel" class="hidden sm:block text-[11px] text-slate-500 leading-tight">Espace Émetteur · Marché obligataire de Casablanca</p>
+            </div>
+
+            <div class="flex-1"></div>
+
+            <!-- Recherche -->
+            <div class="relative hidden md:block">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+              <input id="searchInput" type="search" placeholder="Rechercher un document, une opération…"
+                     class="w-64 lg:w-80 rounded-lg border border-slate-300/90 bg-white/70 backdrop-blur pl-9 pr-3 py-2 text-sm text-navy-900 placeholder-slate-400 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none transition">
+              <div id="searchResults" class="hidden absolute right-0 top-full mt-2 w-[26rem] max-w-[92vw] max-h-[60vh] overflow-auto rounded-xl border border-slate-200 bg-white shadow-xl z-50 py-1" role="listbox" aria-label="Résultats de recherche"></div>
+            </div>
+
+            <!-- Statut Clé API -->
+            <button id="btnHeaderApi" data-open-api-modal
+                    class="admin-only inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white/80 hover:bg-navy-50 px-3 py-2 text-xs font-semibold text-navy-800 transition shrink-0" title="Configurer la clé API IA">
+              <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span id="apiStatusLabel" class="hidden sm:inline">API IA</span>
+              <i class="fa-solid fa-key text-gold-600 text-[11px]"></i>
+            </button>
+
+            <!-- Notifications -->
+            <button data-toast="Vous avez 3 notifications non lues : 1 échéance AMMC, 2 avis d'opération."
+                    class="relative w-10 h-10 shrink-0 rounded-lg border border-slate-200 text-slate-500 hover:text-navy-800 hover:bg-slate-50 transition" aria-label="Notifications">
+              <i class="fa-solid fa-bell"></i>
+              <span class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white"></span>
+            </button>
+
+            <span class="hidden sm:block w-px h-8 bg-slate-200" aria-hidden="true"></span>
+
+            <!-- Profil de la plateforme : FACG-Vision — Analyse les Emprunts Obligataires -->
+            <div class="relative" id="profileWrap">
+              <button id="profileBtn" class="flex items-center gap-3 rounded-lg px-1.5 py-1.5 hover:bg-slate-50 transition" aria-haspopup="true">
+                <span class="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-navy-700 to-blue-600 text-white text-xs font-bold flex items-center justify-center ring-2 ring-gold-400/50" data-prof="ini">FV</span>
+                <span class="hidden md:block text-left">
+                  <span class="block text-sm font-semibold text-navy-900 leading-tight" data-prof="name">FACG-Vision</span>
+                  <span class="block text-[11px] text-slate-500 leading-tight" data-prof="sub">Analyse les Emprunts Obligataires</span>
+                </span>
+                <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+              </button>
+              <div id="profileMenu" class="hidden absolute right-0 mt-2 w-60 bg-white/95 backdrop-blur-xl rounded-xl shadow-lift border border-slate-200 py-2 z-50" role="menu">
+                <div class="px-4 py-2.5 border-b border-slate-100 flex items-center gap-3">
+                  <span class="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-navy-700 to-blue-600 text-white text-xs font-bold flex items-center justify-center ring-2 ring-gold-400/50" data-prof="ini">FV</span>
+                  <div>
+                    <p class="text-sm font-bold text-navy-900 leading-tight" data-prof="name">FACG-Vision</p>
+                    <p class="text-[11px] text-slate-500 leading-tight" data-prof="sub">Analyse les Emprunts Obligataires</p>
+                  </div>
+                </div>
+                <a href="#" data-toast="La page « Mon profil » sera disponible prochainement." class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition"><i class="fa-solid fa-user w-4 text-slate-400"></i>Mon profil</a>
+                <a href="#" data-open-api-modal class="admin-only flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition"><i class="fa-solid fa-key w-4 text-gold-600"></i>Configuration API &amp; IA</a>
+                <div class="my-2 border-t border-slate-100" aria-hidden="true"></div>
+                <!-- Bouton de Déconnexion actif -->
+                <button id="btnLogout" class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition text-left"><i class="fa-solid fa-right-from-bracket w-4"></i>Déconnexion</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Ticker de marché (données indicatives de démonstration) -->
+        <div class="relative overflow-hidden border-b border-white/10 bg-navy-950/95" aria-hidden="true">
+          <span class="absolute left-0 top-0 bottom-0 z-20 flex items-center gap-2 px-4 bg-navy-950 text-gold-300 text-[10px] font-bold uppercase tracking-widest border-r border-white/10">
+            <i class="fa-solid fa-tower-broadcast text-[10px]"></i> FACG Marchés · Indicatif
+          </span>
+          <span class="pointer-events-none absolute right-0 top-0 bottom-0 z-10 w-20 bg-gradient-to-l from-navy-950 to-transparent"></span>
+          <div class="ticker-track">
+            <span class="ticker-group">
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400">MASI <b class="text-gold-300 num">15 483 PTS</b></span>
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400">ENCOURS PF <b class="text-white num" data-tk="encours">8,4 Mds MAD</b></span>
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400"><span data-tk="spreadLbl">SPREAD OCP</span> <b class="text-gold-300 num" data-tk="spread">+82 PB</b></span>
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400">COURBE 10A <b class="text-white num">4,10 %</b></span>
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400">DURATION PF <b class="text-white num" data-tk="dur">4,6 ANS</b></span>
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400">VAR 95% · 1A <b class="text-white num">3,2 % NAV</b></span>
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400">ÉMISSIONS ACTIVES <b class="text-white num" data-tk="emissions">3</b></span>
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400">PROCH. ÉCHÉANCE <b class="text-gold-300 num" data-tk="ech">12 MARS 2027</b></span>
+            </span>
+            <span class="ticker-group">
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400">MASI <b class="text-gold-300 num">15 483 PTS</b></span>
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400">ENCOURS PF <b class="text-white num" data-tk="encours">8,4 Mds MAD</b></span>
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400"><span data-tk="spreadLbl">SPREAD OCP</span> <b class="text-gold-300 num" data-tk="spread">+82 PB</b></span>
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400">COURBE 10A <b class="text-white num">4,10 %</b></span>
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400">DURATION PF <b class="text-white num" data-tk="dur">4,6 ANS</b></span>
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400">VAR 95% · 1A <b class="text-white num">3,2 % NAV</b></span>
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400">ÉMISSIONS ACTIVES <b class="text-white num" data-tk="emissions">3</b></span>
+              <span class="flex items-center gap-2 pr-12 text-[11px] font-semibold tracking-wide text-slate-400">PROCH. ÉCHÉANCE <b class="text-gold-300 num" data-tk="ech">12 MARS 2027</b></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Main -->
+        <main class="flex-1 w-full max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+          <!-- v2.7 — Demande unique / acceptation unique : bandeau d'état (Espace Émetteur uniquement) -->
+          <div id="accessBanner" class="emetteur-only hidden rounded-2xl border px-5 py-4 flex flex-wrap items-center gap-4" role="status" aria-live="polite">
+            <span id="accessBannerIcon" class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-base"></span>
+            <div class="min-w-0 flex-1 basis-72">
+              <p id="accessBannerTitle" class="text-sm font-bold leading-tight"></p>
+              <p id="accessBannerText" class="mt-1 text-xs leading-snug"></p>
+            </div>
+            <button type="button" id="btnAccessRequest" class="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-navy-800 to-navy-950 px-5 py-2.5 text-sm font-semibold text-white shadow-md ring-1 ring-gold-400/50 hover:brightness-110 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400">
+              <i class="fa-solid fa-paper-plane text-gold-300"></i>Demander l'autorisation à l'Administration
+            </button>
+          </div>
+
+          <!-- ============ TABLEAU DE BORD (KPI) ============ -->
+          <section id="tableau-de-bord" class="scroll-mt-24 space-y-4">
+            <h2 class="sr-only">Indicateurs clés</h2>
+
+            <!-- ═══ BANNIÈRE HÉRO — photographie Unsplash + overlay sombre ═══
+                 Image : tours de bureaux vitrées (quartier d'affaires). Deux dégradés navy
+                 superposés garantissent le contraste AA du texte blanc/or. Si l'image
+                 distante est indisponible (onerror), le fond navy-950 reste exploitable. -->
+            <div class="relative overflow-hidden rounded-3xl shadow-lift ring-1 ring-navy-900/10 bg-navy-950 reveal">
+              <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2000&auto=format&fit=crop"
+                   alt="Tours de bureaux vitrées d'un quartier d'affaires moderne"
+                   class="absolute inset-0 w-full h-full object-cover" loading="eager"
+                   onerror="this.onerror=null;this.src='./assets/bg-towers.svg'">
+              <div class="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/75 to-navy-900/35" aria-hidden="true"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-transparent to-transparent" aria-hidden="true"></div>
+              <div class="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-gold-400 via-gold-500 to-transparent" aria-hidden="true"></div>
+
+              <div class="relative p-6 sm:p-8 lg:p-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
+                <div class="min-w-0">
+                  <span class="badge-chip bg-gold-500/15 text-gold-300 ring-1 ring-gold-400/40 backdrop-blur">
+                    <i class="fa-solid fa-chart-pie text-[9px]" aria-hidden="true"></i>
+                    FACG-Vision · Analyse les Emprunts Obligataires
+                  </span>
+                  <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+                    Bonjour, <span id="heroName" class="text-gold-300">FACG-Vision</span>
+                  </h2>
+                  <p id="heroText" class="mt-2 text-sm sm:text-[15px] text-slate-300 leading-relaxed max-w-2xl">
+                    Portefeuille suivi par <span class="font-semibold text-white">FACG-Vision</span> — Analyse les Emprunts Obligataires.
+                    Pilotage des encours, courbe des taux, spreads de crédit et conformité AMMC.
+                  </p>
+                  <p class="mt-2.5 text-xs text-slate-400 flex items-center gap-2">
+                    <i class="fa-regular fa-calendar text-[10px]" aria-hidden="true"></i>
+                    <span id="todayLabel"></span>
+                  </p>
+                </div>
+                <span class="badge-chip bg-white/10 text-slate-200 ring-1 ring-white/20 backdrop-blur shrink-0 self-start sm:self-auto">
+                  <i class="fa-solid fa-calendar-days text-[10px] text-gold-300" aria-hidden="true"></i>
+                  Exercice 2026 · Trimestre T4
+                </span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <article class="card card-hover p-5 flex items-start justify-between gap-4 reveal">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Encours obligataire</p>
+                  <p class="mt-2 text-2xl font-bold text-navy-900 num"><span id="kpiEncours" data-count="0" data-dec="1">0</span> <span class="text-sm font-semibold text-slate-500 font-sans">Mds MAD</span></p>
+                  <p class="mt-1 text-xs font-medium text-emerald-600"><i class="fa-solid fa-arrow-trend-up mr-1"></i>+2,1 % vs T3 2026</p>
+                  <svg id="sparkEncours" viewBox="0 0 110 34" class="mt-2 w-28 h-9" aria-hidden="true"></svg>
+                </div>
+                <span class="w-10 h-10 shrink-0 rounded-lg bg-gradient-to-br from-navy-50 to-blue-50 text-navy-700 flex items-center justify-center ring-1 ring-navy-200/50"><i class="fa-solid fa-sack-dollar"></i></span>
+              </article>
+
+              <article class="card card-hover p-5 flex items-start justify-between gap-4 reveal" style="--rv-delay:90ms">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Émissions actives</p>
+                  <p class="mt-2 text-2xl font-bold text-navy-900 num"><span id="kpiEmissions" data-count="0">0</span></p>
+                  <p id="kpiEmissionsSub" class="mt-1 text-xs text-slate-500">—</p>
+                  <svg id="sparkEmissions" viewBox="0 0 110 34" class="mt-2 w-28 h-9" aria-hidden="true"></svg>
+                </div>
+                <span class="w-10 h-10 shrink-0 rounded-lg bg-gradient-to-br from-blue-50 to-sky-50 text-blue-700 flex items-center justify-center ring-1 ring-blue-200/50"><i class="fa-solid fa-chart-line"></i></span>
+              </article>
+
+              <article class="card card-hover p-5 flex items-start justify-between gap-4 reveal" style="--rv-delay:180ms">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Taux nominal moyen</p>
+                  <p class="mt-2 text-2xl font-bold text-navy-900 num"><span id="kpiTaux" data-count="0" data-dec="2">0</span> <span class="text-sm font-semibold text-slate-500 font-sans">%</span></p>
+                  <p class="mt-1 text-xs text-slate-500">Portefeuille fixe &amp; révisable</p>
+                  <svg id="sparkTaux" viewBox="0 0 110 34" class="mt-2 w-28 h-9" aria-hidden="true"></svg>
+                </div>
+                <span class="w-10 h-10 shrink-0 rounded-lg bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-700 flex items-center justify-center ring-1 ring-emerald-200/50"><i class="fa-solid fa-percent"></i></span>
+              </article>
+
+              <article class="card card-hover p-5 flex items-start justify-between gap-4 reveal" style="--rv-delay:270ms">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Prochaine échéance</p>
+                  <p id="kpiEchDate" class="mt-2 text-xl font-bold text-navy-900 num">—</p>
+                  <p id="kpiEchSub" class="mt-1 text-xs text-slate-500">—</p>
+                  <span class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-300/50 px-2 py-0.5 text-[10px] font-bold"><i class="fa-regular fa-clock text-[9px]"></i><span id="kpiEchJ">—</span></span>
+                </div>
+                <span class="w-10 h-10 shrink-0 rounded-lg bg-gradient-to-br from-amber-50 to-orange-50 text-amber-700 flex items-center justify-center ring-1 ring-amber-200/50"><i class="fa-solid fa-calendar-check"></i></span>
+              </article>
+            </div>
+          </section>
+
+          <!-- ============ SOUSCRIPTEUR : TRANCHES & SCÉNARIOS ============ -->
+          <section id="souscription" class="scroll-mt-24 souscripteur-only" aria-labelledby="t-souscription">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-lg bg-gradient-to-br from-navy-800 to-navy-950 text-gold-300 flex items-center justify-center shadow-sm ring-1 ring-gold-500/30"><i class="fa-solid fa-layer-group"></i></span>
+                <div>
+                  <h2 id="t-souscription" class="text-lg font-bold text-navy-900 leading-tight">Souscription — Tranches &amp; scénarios</h2>
+                  <p class="text-sm text-slate-500">Résultats de l'émetteur, structuration en tranches et scénarios de taux — lecture seule</p>
+                </div>
+              </div>
+              <span id="scStatus" class="status status-neutral"><span class="dot"></span>En attente de données</span>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+              <!-- Paramètres de simulation -->
+              <article class="card p-5 xl:col-span-3 reveal">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+                  <div>
+                    <span class="field-label">Nombre de tranches</span>
+                    <div id="scSegN" class="grid grid-cols-5 gap-1.5 p-1 bg-slate-100/90 rounded-lg" role="group" aria-label="Nombre de tranches"></div>
+                    <p id="scNoteN" class="field-hint"><i class="fa-solid fa-circle-info text-slate-400"></i><span>Choisissez de 1 à 5 tranches.</span></p>
+                  </div>
+                  <div>
+                    <span class="field-label">Répartition entre tranches</span>
+                    <div id="scStrat" class="flex flex-wrap gap-1.5" role="group" aria-label="Scénario de répartition"></div>
+                  </div>
+                  <div>
+                    <span class="field-label">Scénario de taux</span>
+                    <div id="scRate" class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100/90 rounded-lg" role="group" aria-label="Scénario de taux"></div>
+                    <p id="scRateNote" class="field-hint"><i class="fa-solid fa-circle-info text-slate-400"></i><span></span></p>
+                  </div>
+                  <div>
+                    <label for="scTicket" class="field-label">Montant souscrit (MMAD)</label>
+                    <input id="scTicket" type="number" min="1" step="1" inputmode="decimal" class="field-input num" placeholder="ex. 50">
+                    <p class="field-hint"><i class="fa-solid fa-circle-info text-slate-400"></i><span>Réparti au prorata de l'ensemble des tranches.</span></p>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Structure de l'émission -->
+              <article class="card card-hover xl:col-span-2 overflow-hidden reveal">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="icon-chip"><i class="fa-solid fa-table-list"></i></span>
+                    <div>
+                      <h3 id="scStructTitle" class="text-sm font-bold text-navy-900 leading-tight">Structure de l'émission</h3>
+                      <p id="scStructSub" class="text-xs text-slate-500 leading-tight mt-0.5">—</p>
+                    </div>
+                  </div>
+                  <button type="button" id="scExport" class="btn-secondary !py-2 !px-3 text-xs"><i class="fa-solid fa-file-csv text-emerald-600"></i>Exporter CSV</button>
+                </header>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm pf-table">
+                    <thead>
+                      <tr class="text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500 bg-slate-50/80">
+                        <th class="td">Tranche</th><th class="td">Part</th><th class="td text-right">Montant (MMAD)</th><th class="td text-right">Maturité</th><th class="td text-right">Taux facial</th><th class="td text-right">Rendement</th><th class="td text-right">Durée mod.</th><th class="td text-right" title="Prime de rendement vs courbe des taux">Prime</th>
+                      </tr>
+                    </thead>
+                    <tbody id="scStructBody" class="divide-y divide-slate-100"></tbody>
+                    <tfoot id="scStructFoot"></tfoot>
+                  </table>
+                </div>
+              </article>
+
+              <!-- Opération et résultats de l'émetteur -->
+              <article class="card card-hover p-5 reveal" style="--rv-delay:90ms">
+                <header class="flex items-center gap-3 pb-4 border-b border-slate-100/80">
+                  <span class="icon-chip"><i class="fa-solid fa-building-columns"></i></span>
+                  <div class="min-w-0">
+                    <h3 id="scIssuer" class="text-sm font-bold text-navy-900 leading-tight truncate">Résultats de l'émetteur</h3>
+                    <p id="scOpSub" class="text-xs text-slate-500 leading-tight mt-0.5">—</p>
+                  </div>
+                </header>
+                <div id="scMetrics" class="mt-4 grid grid-cols-2 gap-3"></div>
+                <div class="mt-4">
+                  <p class="field-label">Covenants financiers</p>
+                  <ul id="scCov" class="space-y-2 text-sm"></ul>
+                </div>
+              </article>
+
+              <!-- Comparaison des scénarios -->
+              <article class="card card-hover xl:col-span-2 overflow-hidden reveal">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex items-center gap-3">
+                  <span class="icon-chip"><i class="fa-solid fa-scale-balanced"></i></span>
+                  <div>
+                    <h3 id="scCmpTitle" class="text-sm font-bold text-navy-900 leading-tight">Comparaison des scénarios de répartition</h3>
+                    <p id="scCmpSub" class="text-xs text-slate-500 leading-tight mt-0.5">—</p>
+                  </div>
+                </header>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm pf-table">
+                    <thead>
+                      <tr class="text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500 bg-slate-50/80">
+                        <th class="td">Scénario</th><th class="td text-right">Rendement moyen</th><th class="td text-right">Taux facial moyen</th><th class="td text-right">Durée mod.</th><th class="td text-right">Convexité</th><th class="td text-right">Maturité moy.</th><th class="td text-right">Impact (MMAD)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="scCmpBody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </article>
+
+              <!-- Sensibilité aux scénarios de taux -->
+              <article class="card card-hover p-5 reveal" style="--rv-delay:90ms">
+                <header class="flex items-center gap-3 pb-4 border-b border-slate-100/80">
+                  <span class="icon-chip"><i class="fa-solid fa-arrow-trend-up"></i></span>
+                  <div>
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Sensibilité à la courbe des taux</h3>
+                    <p id="scSensSub" class="text-xs text-slate-500 leading-tight mt-0.5">—</p>
+                  </div>
+                </header>
+                <ul id="scSens" class="mt-4 space-y-3 text-sm"></ul>
+                <p class="mt-4 text-[11px] text-slate-500 flex items-start gap-1.5"><i class="fa-solid fa-circle-info text-slate-400 mt-0.5"></i>Variation de valeur estimée par durée modifiée et convexité ; scénarios de taux 10 ans du module Prévisions. Données de démonstration, non contractuelles.</p>
+              </article>
+            </div>
+          </section>
+
+          <!-- ============ ADMINISTRATEUR : DEMANDES D'ÉMISSIONS REÇUES ============ -->
+          <section id="demandes-recues" class="scroll-mt-24 admin-only" aria-labelledby="t-demandes">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-lg bg-gradient-to-br from-navy-800 to-navy-950 text-gold-300 flex items-center justify-center shadow-sm ring-1 ring-gold-500/30"><i class="fa-solid fa-inbox"></i></span>
+                <div>
+                  <h2 id="t-demandes" class="text-lg font-bold text-navy-900 leading-tight">Demandes d'émissions reçues</h2>
+                  <p class="text-sm text-slate-500">Demandes de lancement d'emprunt obligataire adressées par les sociétés émettrices</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="status status-warn"><span class="dot"></span><span id="admCntPending">0</span>&nbsp;en attente</span>
+                <span class="status status-ok"><span class="dot"></span><span id="admCntAccepted">0</span>&nbsp;acceptée(s)</span>
+                <span class="status status-danger"><span class="dot"></span><span id="admCntRejected">0</span>&nbsp;refusée(s)</span>
+              </div>
+            </div>
+
+            <article class="card overflow-hidden">
+              <div id="reqChips" class="px-5 py-3 border-b border-slate-100/80 flex flex-wrap gap-2"></div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm min-w-[1120px]">
+                  <thead>
+                    <tr class="bg-navy-50/70 border-b border-slate-200/70">
+                      <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Émetteur / Intitulé</th>
+                      <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">ISIN</th>
+                      <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Montant</th>
+                      <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Taux</th>
+                      <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Maturité</th>
+                      <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Date d'envoi</th>
+                      <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Statut</th>
+                      <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Décision</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reqAdminTbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+              <div class="px-5 py-3 bg-white/60 border-t border-slate-100 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
+                <p class="flex items-center gap-1.5"><i class="fa-solid fa-circle-info text-slate-400"></i>La décision est enregistrée immédiatement : l'émetteur la voit dans son espace.</p>
+                <p class="flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-emerald-500"></i>Visible uniquement dans l'Espace Administrateur</p>
+              </div>
+            </article>
+          </section>
+
+          <!-- ============ ÉMETTEUR : DEMANDES DE LANCEMENT ADRESSÉES À L'ADMINISTRATION (au-dessus du Référentiel) ============ -->
+          <section id="demandes-lancement" class="scroll-mt-24 emetteur-only" aria-label="Demandes de lancement adressées à l'Administration">
+            <!-- v2.4 — Suivi des demandes de lancement (Espace Émetteur uniquement) -->
+            <article id="requestTracker" class="emetteur-only card card-hover overflow-hidden">
+              <header class="px-5 py-4 border-b border-slate-100/80 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="icon-chip"><i class="fa-solid fa-paper-plane"></i></span>
+                  <div>
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Demandes de lancement adressées à l'Administration</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Suivi du statut — En attente, Acceptée ou Refusée</p>
+                  </div>
+                </div>
+                <span id="reqCount" class="badge-chip bg-white/80 backdrop-blur text-slate-600 ring-1 ring-slate-200">0 demande</span>
+              </header>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm min-w-[820px]">
+                  <thead>
+                    <tr class="bg-navy-50/70 border-b border-slate-200/70">
+                      <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Émission</th>
+                      <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">ISIN</th>
+                      <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Montant</th>
+                      <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Taux</th>
+                      <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Maturité</th>
+                      <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Envoyée le</th>
+                      <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reqTbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+
+          <!-- ============ SOUSCRIPTEUR : SÉLECTION DES OFFRES DE SOUSCRIPTION (au-dessus du Référentiel) ============ -->
+          <section id="offres-souscription" class="scroll-mt-24 souscripteur-only" aria-labelledby="t-offres">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-lg bg-gradient-to-br from-navy-800 to-navy-950 text-gold-300 flex items-center justify-center shadow-sm ring-1 ring-gold-500/30"><i class="fa-solid fa-handshake"></i></span>
+                <div>
+                  <h2 id="t-offres" class="text-lg font-bold text-navy-900 leading-tight">Sélection des Offres de Souscription</h2>
+                  <p class="text-sm text-slate-500">Consultez les offres de l'émetteur, comparez-les et choisissez celle qui vous convient</p>
+                </div>
+              </div>
+              <span class="badge-chip bg-white/80 backdrop-blur text-slate-500 ring-1 ring-slate-200"><i class="fa-solid fa-eye text-[9px] text-slate-400"></i>Investisseur · Banque d'affaires</span>
+            </div>
+            <div id="offresBody"></div>
+          </section>
+
+          <!-- ============ SECTION 1 : RÉFÉRENTIEL DOCUMENTAIRE ============ -->
+          <section id="referentiel" class="scroll-mt-24 no-souscripteur" aria-labelledby="t-referentiel">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-lg bg-gradient-to-br from-navy-800 to-navy-950 text-white flex items-center justify-center shadow-sm ring-1 ring-white/10"><i class="fa-solid fa-folder-open"></i></span>
+                <div>
+                  <h2 id="t-referentiel" class="text-lg font-bold text-navy-900 leading-tight">Référentiel Documentaire</h2>
+                  <p class="text-sm text-slate-500">Documents de référence rattachés à l'opération en cours</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span id="docCount" class="badge-chip bg-white/80 backdrop-blur text-slate-600 ring-1 ring-slate-200">4 documents</span>
+                <button id="btnAddDoc" class="btn-secondary !px-4 !py-2"><i class="fa-solid fa-plus text-xs"></i>Ajouter</button>
+              </div>
+            </div>
+
+            <article class="card card-hover overflow-hidden">
+              <!-- Zone de dépôt -->
+              <div class="p-4 sm:p-5 border-b border-slate-100/80">
+                <button type="button" id="dropzone" aria-label="Ajouter des fichiers au référentiel"
+                        class="w-full border-2 border-dashed border-slate-300 bg-white/50 hover:bg-blue-50/50 hover:border-blue-400 transition rounded-xl p-6 flex flex-col items-center gap-2 text-center cursor-pointer">
+                  <span class="w-11 h-11 rounded-full bg-white shadow-sm border border-slate-200 flex items-center justify-center text-blue-600">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                  </span>
+                  <span class="text-sm font-semibold text-navy-800">Glissez-déposez vos fichiers ici</span>
+                  <span class="text-xs text-slate-500">ou cliquez pour parcourir — PDF (y compris scannés), XLSX, XLS, CSV, DOCX, TXT, JSON, images PNG / JPG / WEBP — OCR (20 Mo max.)</span>
+                </button>
+                <input type="file" id="fileInput" class="hidden" multiple accept="*/*">
+              </div>
+
+              <!-- v2.6 — Indicateur de synchronisation des modules -->
+              <div id="syncBar" class="px-4 sm:px-5 py-3.5 border-b border-slate-100/80 bg-navy-50/40" aria-live="polite"></div>
+
+              <!-- Tableau des documents -->
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm min-w-[760px]">
+                  <thead>
+                    <tr class="bg-navy-50/70 border-b border-slate-200/70">
+                      <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Document</th>
+                      <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Type</th>
+                      <th scope="col" class="td hidden md:table-cell text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Taille</th>
+                      <th scope="col" class="td hidden lg:table-cell text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Ajouté le</th>
+                      <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Statut</th>
+                      <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="docsTbody" class="divide-y divide-slate-100">
+
+                    <tr id="noResults" class="hidden">
+                      <td colspan="6" class="td text-center text-sm text-slate-500 py-8">
+                        <i class="fa-solid fa-magnifying-glass text-slate-300 text-lg block mb-2"></i>
+                        Aucun document ne correspond à votre recherche.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="px-5 py-3 bg-white/60 backdrop-blur border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <p>Opération : <span class="font-semibold text-navy-800">OCP — Émission N° 028/2024</span></p>
+                <p class="flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-emerald-500"></i>Accès restreint · Archivage conforme — conservation légale 10 ans</p>
+              </div>
+            </article>
+          </section>
+
+          <!-- ============ SECTION 2 : NOUVEL EMPRUNT OBLIGATAIRE ============ -->
+          <!-- ============ ÉTAPE 2 : SCÉNARIOS D'ÉMISSION (Espace Émetteur) ============ -->
+          <section id="scenarios" class="scroll-mt-24 emetteur-only" aria-labelledby="t-scenarios">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-lg bg-gradient-to-br from-navy-800 to-navy-950 text-gold-300 flex items-center justify-center shadow-sm ring-1 ring-gold-500/30"><i class="fa-solid fa-code-branch"></i></span>
+                <div>
+                  <h2 id="t-scenarios" class="text-lg font-bold text-navy-900 leading-tight">Scénarios d'émission</h2>
+                  <p class="text-sm text-slate-500">Générés à partir des documents importés — comparez puis retenez une structure</p>
+                </div>
+              </div>
+              <span id="scnBadge" class="hidden badge-chip bg-amber-50 text-amber-800 ring-1 ring-amber-300"></span>
+            </div>
+            <div id="scnStatus" role="status" aria-live="polite" class="mb-4 rounded-xl px-4 py-2.5 text-xs font-semibold ring-1 bg-blue-50 text-blue-800 ring-blue-200">En attente d'un document.</div>
+            <div class="card p-5 mb-5 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+              <div><label for="scnMontant" class="field-label">Montant (MMAD)</label><input id="scnMontant" type="number" min="1" step="any" class="field-input"></div><div><label for="scnMaturite" class="field-label">Maturité max. (ans)</label><input id="scnMaturite" type="number" min="1" max="50" step="1" class="field-input"></div><div><label for="scnSpread" class="field-label">Spread (pb)</label><input id="scnSpread" type="number" min="0" max="1000" step="1" class="field-input"></div><div><label for="scnPrix" class="field-label">Prix (%)</label><input id="scnPrix" type="number" min="1" max="200" step="0.01" class="field-input"></div><div><label for="scnJouissance" class="field-label">Jouissance</label><input id="scnJouissance" type="date" class="field-input"></div><div><label for="scnFreq" class="field-label">Coupons</label><select id="scnFreq" class="field-input"><option>Annuelle</option><option>Semestrielle</option><option>Trimestrielle</option></select></div>
+              <div class="col-span-full flex flex-wrap items-center justify-between gap-3">
+                <p class="text-[11px] text-slate-500">Estimations indicatives. Flux agrégés par année. La date de jouissance proposée est à un mois si le document n'en donne pas.</p>
+                <button type="button" id="scnRegen" class="btn-primary !py-2 text-xs"><i class="fa-solid fa-rotate" aria-hidden="true"></i>Régénérer les scénarios</button>
+              </div>
+            </div>
+            <p id="scnEmpty" class="card p-6 text-sm text-slate-500 text-center">Importez un ou plusieurs documents dans la bibliothèque de fichiers : les scénarios apparaîtront ici.</p>
+            <div id="scnCards" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-5"></div>
+            <div id="scnTableWrap" class="hidden card mt-5 overflow-x-auto"><table id="scnTable" class="w-full text-xs min-w-[880px]"></table></div>
+          </section>
+
+          <section id="nouvel-emprunt" class="scroll-mt-24 no-souscripteur" aria-labelledby="t-nouvel-emprunt">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-lg bg-gradient-to-br from-navy-800 to-navy-950 text-white flex items-center justify-center shadow-sm ring-1 ring-white/10"><i class="fa-solid fa-file-circle-plus"></i></span>
+                <div>
+                  <h2 id="t-nouvel-emprunt" class="text-lg font-bold text-navy-900 leading-tight">Nouvel Emprunt Obligataire</h2>
+                  <p id="nvSubtitle" class="text-sm text-slate-500">Saisie des paramètres de l'émission — données contractuelles</p>
+                </div>
+              </div>
+              <span id="formBadge" class="badge-chip bg-amber-50 text-amber-700 ring-1 ring-amber-200">
+                <i class="fa-solid fa-pen text-[9px]"></i>Brouillon
+              </span>
+            </div>
+
+            <!-- v2.5 — Administrateur : sélection d'un dossier soumis (consultation en lecture seule) -->
+            <div id="dossierBar" class="admin-only card px-5 py-4 mb-5 flex flex-wrap items-center gap-3">
+              <span class="icon-chip"><i class="fa-solid fa-folder-open"></i></span>
+              <div class="min-w-0 flex-1 basis-72">
+                <label for="dossierSelect" class="field-label !mb-1">Dossier soumis par un émetteur — consultation et contrôle (lecture seule)</label>
+                <select id="dossierSelect" class="field-input"></select>
+              </div>
+              <span id="dossierStatus"></span>
+            </div>
+
+            <article id="trancheBox" class="emetteur-only hidden card px-5 py-4 mb-5" aria-live="polite">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="font-bold text-navy-800 text-sm"><i class="fa-solid fa-layer-group text-gold-500 mr-1.5" aria-hidden="true"></i>Émission à tranches détectée</h3>
+                  <p id="trMeta" class="text-xs text-slate-500 mt-0.5"></p>
+                </div>
+                <div id="trChips" class="flex flex-wrap gap-1.5" role="group" aria-label="Choisir une tranche"></div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs">
+                  <thead><tr class="text-left text-slate-500 border-b border-slate-200">
+                    <th class="py-1.5 pr-3 font-semibold">Tranche</th><th class="py-1.5 pr-3 font-semibold">Maturité</th><th class="py-1.5 pr-3 font-semibold">Type de taux</th><th class="py-1.5 pr-3 font-semibold">Taux (fourchette)</th><th class="py-1.5 pr-3 font-semibold text-right">Plafond</th><th class="py-1.5 font-semibold text-right">Titres max</th>
+                  </tr></thead>
+                  <tbody id="trTbody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <form id="empruntForm" class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+
+              <!-- Carte : Identification -->
+              <article class="card card-hover">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex items-center gap-3">
+                  <span class="icon-chip"><i class="fa-solid fa-id-card"></i></span>
+                  <div>
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Identification de l'opération</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Émetteur, intitulé, identifiant (ISIN / ICE) et secteur</p>
+                  </div>
+                </header>
+                <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="sm:col-span-2">
+                    <label for="intitule" class="field-label">Intitulé de l'émission <span class="text-red-500">*</span></label>
+                    <input id="intitule" type="text" required value="Emprunt Obligataire OCP — Émission N° 028/2024"
+                           placeholder="Ex. Emprunt Obligataire — Émission N° 028/2024" class="field-input">
+                  </div>
+                  <div>
+                    <label for="emetteur" class="field-label">Émetteur <span class="text-red-500">*</span></label>
+                    <input id="emetteur" type="text" required value="OCP SA" placeholder="Nom de l'émetteur" class="field-input">
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <label for="isin" class="field-label !mb-0"><span id="idLabelText">Code ISIN</span> <span class="text-red-500">*</span></label>
+                      <div class="inline-flex gap-0.5 p-0.5 bg-slate-100/90 rounded-md" role="radiogroup" aria-label="Type d'identifiant">
+                        <label>
+                          <input type="radio" name="idType" value="isin" class="peer sr-only" checked>
+                          <span class="block px-2 py-1 rounded text-[10px] font-bold text-slate-500 peer-checked:bg-white peer-checked:text-navy-900 peer-checked:shadow-sm cursor-pointer transition">Code ISIN</span>
+                        </label>
+                        <label>
+                          <input type="radio" name="idType" value="ice" class="peer sr-only">
+                          <span class="block px-2 py-1 rounded text-[10px] font-bold text-slate-500 peer-checked:bg-white peer-checked:text-navy-900 peer-checked:shadow-sm cursor-pointer transition">Numéro d'ICE</span>
+                        </label>
+                      </div>
+                    </div>
+                    <input id="isin" type="text" required maxlength="12" value=""
+                           placeholder="Code ISIN (12 caractères)" class="field-input font-mono uppercase tracking-wider">
+                    <p class="field-hint"><i class="fa-solid fa-circle-info text-slate-400"></i><span id="idHintText">Format ISO 6166 — 12 caractères</span></p>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="secteur" class="field-label">Secteur d'activité</label>
+                    <input id="secteur" type="text" value="Mines &amp; Chimie" placeholder="Ex. Mines &amp; Chimie" class="field-input">
+                  </div>
+                </div>
+              </article>
+
+              <!-- Carte : Paramètres financiers -->
+              <article class="card card-hover">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex items-center gap-3">
+                  <span class="icon-chip"><i class="fa-solid fa-coins"></i></span>
+                  <div>
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Paramètres financiers</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Montant, devise, prix et volumétrie</p>
+                  </div>
+                </header>
+                <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="montant" class="field-label">Montant de l'émission <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                      <input id="montant" type="text" inputmode="numeric" autocomplete="off" required
+                             value="1000000000" placeholder="1 000 000 000" class="field-input pr-12">
+                      <span class="absolute inset-y-0 right-3 flex items-center text-[11px] font-bold text-slate-400 pointer-events-none" data-devise-suffix>MAD</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label for="devise" class="field-label">Devise <span class="text-red-500">*</span></label>
+                    <select id="devise" required class="field-input">
+                      <option value="MAD" selected>MAD — Dirham marocain</option>
+                      <option value="USD">USD — Dollar américain</option>
+                      <option value="EUR">EUR — Euro</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="prix" class="field-label">Prix de l'émission (% du nominal) <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                      <input id="prix" type="number" min="1" max="200" step="0.01" required value="99.75"
+                             placeholder="99.75" class="field-input pr-9">
+                      <span class="absolute inset-y-0 right-3 flex items-center text-[11px] font-bold text-slate-400 pointer-events-none">%</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label for="titres" class="field-label">Nombre de titres <span class="text-red-500">*</span></label>
+                    <input id="titres" type="number" min="1" step="1" required value="1000000"
+                           placeholder="1000000" class="field-input">
+                    <p id="nominalHint" class="field-hint"></p>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Carte : Conditions de rendement -->
+              <article class="card card-hover">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex items-center gap-3">
+                  <span class="icon-chip"><i class="fa-solid fa-percent"></i></span>
+                  <div>
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Conditions de rendement</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Taux d'intérêt et maturité</p>
+                  </div>
+                </header>
+                <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="sm:col-span-2">
+                    <span class="field-label">Type de taux <span class="text-red-500">*</span></span>
+                    <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100/90 rounded-lg" role="radiogroup" aria-label="Type de taux d'intérêt">
+                      <label>
+                        <input type="radio" name="typeTaux" value="fixe" class="peer sr-only" checked>
+                        <span class="flex items-center justify-center gap-2 py-2.5 rounded-md text-sm font-semibold text-slate-500 peer-checked:bg-white peer-checked:text-navy-900 peer-checked:shadow-sm cursor-pointer transition">
+                          <i class="fa-solid fa-lock text-xs"></i> Fixe
+                        </span>
+                      </label>
+                      <label>
+                        <input type="radio" name="typeTaux" value="révisable" class="peer sr-only">
+                        <span class="flex items-center justify-center gap-2 py-2.5 rounded-md text-sm font-semibold text-slate-500 peer-checked:bg-white peer-checked:text-navy-900 peer-checked:shadow-sm cursor-pointer transition">
+                          <i class="fa-solid fa-rotate text-xs"></i> Révisable
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+                  <div>
+                    <label for="taux" class="field-label">Taux d'intérêt nominal (%) <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                      <input id="taux" type="number" min="0" max="30" step="0.01" required value="5.35"
+                             placeholder="5.35" class="field-input pr-9">
+                      <span class="absolute inset-y-0 right-3 flex items-center text-[11px] font-bold text-slate-400 pointer-events-none">%</span>
+                    </div>
+                    <p id="tauxHint" class="field-hint hidden mt-1 text-[11px] text-slate-500"></p>
+                  </div>
+                  <div>
+                    <label for="maturite" class="field-label">Maturité (années) <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                      <input id="maturite" type="number" min="1" max="99" step="1" required value="10"
+                             placeholder="10" class="field-input pr-12">
+                      <span class="absolute inset-y-0 right-3 flex items-center text-[11px] font-bold text-slate-400 pointer-events-none">ans</span>
+                    </div>
+                    <p class="field-hint"><i class="fa-solid fa-wand-magic-sparkles text-slate-400"></i>Échéance calculée automatiquement</p>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Carte : Calendrier -->
+              <article class="card card-hover">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex items-center gap-3">
+                  <span class="icon-chip"><i class="fa-solid fa-calendar-days"></i></span>
+                  <div>
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Calendrier de l'opération</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Jouissance, échéance et coupons</p>
+                  </div>
+                </header>
+                <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="jouissance" class="field-label">Date de jouissance <span class="text-red-500">*</span></label>
+                    <input id="jouissance" type="date" required value="2024-12-05" class="field-input">
+                  </div>
+                  <div>
+                    <label for="echeance" class="field-label">Date d'échéance</label>
+                    <input id="echeance" type="date" value="2034-12-05" class="field-input">
+                    <p class="field-hint"><i class="fa-solid fa-circle-info text-slate-400"></i>Date de jouissance + maturité</p>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="frequence" class="field-label">Fréquence des coupons</label>
+                    <select id="frequence" class="field-input">
+                      <option value="Annuelle" selected>Annuelle</option>
+                      <option value="Semestrielle">Semestrielle</option>
+                      <option value="Trimestrielle">Trimestrielle</option>
+                    </select>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Actions du formulaire -->
+              <div class="emetteur-only xl:col-span-2 flex flex-col sm:flex-row items-center justify-between gap-3 card px-5 py-4">
+                <p class="text-xs text-slate-500 text-center sm:text-left">
+                  <i class="fa-solid fa-circle-info text-slate-400 mr-1.5"></i>
+                  Les champs marqués d'un <span class="text-red-500 font-semibold">*</span> sont obligatoires. La valeur nominale et la date d'échéance sont calculées automatiquement.
+                </p>
+                <div class="flex flex-wrap items-center justify-center sm:justify-end gap-3 shrink-0">
+                  <button type="reset" class="btn-secondary"><i class="fa-solid fa-rotate-left"></i>Réinitialiser</button>
+                  <button type="submit" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i>Enregistrer l'opération</button>
+                  <!-- v2.4 — Workflow Émetteur ➔ Administrateur -->
+                  <button type="button" id="btnSendRequest" class="emetteur-only inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-navy-800 to-navy-950 px-5 py-2.5 text-sm font-semibold text-white shadow-md ring-1 ring-gold-400/50 transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 disabled:opacity-60">
+                    <i class="fa-solid fa-paper-plane text-gold-300"></i>Envoyer la demande à l'Administration
+                  </button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <!-- ═══ ANALYSE DE MARCHÉ & RISQUES (widgets de données) ═══ -->
+          <section id="marche-analyste" class="scroll-mt-24" aria-labelledby="t-marche">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-lg bg-gradient-to-br from-navy-800 to-navy-950 text-gold-300 flex items-center justify-center shadow-sm ring-1 ring-gold-500/30"><i class="fa-solid fa-chart-line"></i></span>
+                <div>
+                  <h2 id="t-marche" class="text-lg font-bold text-navy-900 leading-tight">Analyse de Marché &amp; Risques</h2>
+                  <p class="text-sm text-slate-500">Signaux de marché, spread de crédit et exposition du portefeuille</p>
+                </div>
+              </div>
+              <span class="badge-chip bg-white/80 backdrop-blur text-slate-500 ring-1 ring-slate-200"><i class="fa-solid fa-database text-[9px] text-slate-400"></i>Données de marché — indicatives (démo)</span>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+              <!-- Widget : Courbe des taux -->
+              <article class="card glass-widget card-hover xl:col-span-2 overflow-hidden reveal">
+                <header class="px-5 py-4 border-b border-slate-100/70 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="icon-chip"><i class="fa-solid fa-chart-area"></i></span>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 leading-tight">Courbe des taux — Marché obligataire MAD</h3>
+                      <p class="text-xs text-slate-500 leading-tight mt-0.5">TCN &amp; obligations privées · comparaison T4 2025 / T4 2026</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-4 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-2"><span class="w-3.5 h-1 rounded-full bg-blue-600" aria-hidden="true"></span>T4 2026</span>
+                    <span class="inline-flex items-center gap-2"><span class="w-3.5 h-0.5 rounded-full bg-slate-400" style="background-image:linear-gradient(90deg,#9fb3c8 60%,transparent 0);background-size:6px 2px" aria-hidden="true"></span>T4 2025</span>
+                  </div>
+                </header>
+                <div class="px-4 sm:px-6 pt-5 pb-2">
+                  <svg id="chartCourbe" viewBox="0 0 640 300" class="w-full h-[290px]" role="img" aria-label="Courbe des taux par maturité"></svg>
+                </div>
+                <div class="px-5 pb-5 flex flex-wrap items-center gap-2.5">
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">10 ans</span><b class="num text-blue-700">4,10 %</b></span>
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">Pente 2A→10A</span><b class="num text-navy-900">+100 PB</b></span>
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">Décalage vs T4 2025 (10A)</span><b class="num text-emerald-600">−5 PB</b></span>
+                </div>
+              </article>
+
+              <!-- Widget : Panel de gestion des risques -->
+              <article class="card glass-widget card-hover p-5 reveal" style="--rv-delay:90ms">
+                <header class="flex items-center gap-3 pb-4 border-b border-slate-100/70">
+                  <span class="icon-chip"><i class="fa-solid fa-shield-halved"></i></span>
+                  <div class="flex-1">
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Gestion des risques</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Exposition du portefeuille obligataire</p>
+                  </div>
+                  <span class="status status-warn"><span class="dot"></span>Modéré</span>
+                </header>
+
+                <div class="mt-4">
+                  <div class="relative mx-auto w-44 h-[104px]">
+                    <svg viewBox="0 0 200 110" class="w-full h-full" role="img" aria-label="Jauge DSCR">
+                      <defs>
+                        <linearGradient id="gradGauge" x1="0" y1="0" x2="1" y2="0">
+                          <stop offset="0" stop-color="#e6cf8a"/>
+                          <stop offset="1" stop-color="#c9a227"/>
+                        </linearGradient>
+                      </defs>
+                      <path d="M 22 100 A 78 78 0 0 1 178 100" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round"/>
+                      <path id="gaugeArc" d="M 22 100 A 78 78 0 0 1 178 100" fill="none" stroke="url(#gradGauge)" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="transition: stroke-dasharray 1.3s cubic-bezier(.4,0,.2,1) .3s"/>
+                    </svg>
+                    <div class="absolute inset-x-0 bottom-0 text-center">
+                      <p id="rkpDscr" class="text-2xl font-bold text-navy-900 num">2,1<span class="text-sm text-slate-500 font-sans">x</span></p>
+                      <p class="text-[10px] uppercase tracking-wider text-slate-500 font-sans">DSCR · seuil 1,5x</p>
+                    </div>
+                  </div>
+
+                  <ul class="mt-4 space-y-3 text-sm">
+                    <li class="flex items-center justify-between gap-3">
+                      <span class="text-slate-600 flex items-center gap-2"><i class="fa-regular fa-clock text-slate-400 w-4 text-center"></i>Durée modifiée</span>
+                      <span id="rkpDur" class="font-bold text-navy-900 num">4,6 ans</span>
+                    </li>
+                    <li class="flex items-center justify-between gap-3">
+                      <span class="text-slate-600 flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-amber-500 w-4 text-center"></i>VaR (95 % · 1 an)</span>
+                      <span id="rkpVar" class="font-bold text-navy-900 num">3,2 % NAV</span>
+                    </li>
+                    <li class="flex items-center justify-between gap-3">
+                      <span class="text-slate-600 flex items-center gap-2"><i class="fa-solid fa-arrow-trend-down text-blue-500 w-4 text-center"></i>Sensibilité +100 PB</span>
+                      <span id="rkpSens" class="font-bold text-emerald-600 num">−4,6 %</span>
+                    </li>
+                    <li class="flex items-center justify-between gap-3">
+                      <span class="text-slate-600 flex items-center gap-2"><i class="fa-solid fa-star text-gold-500 w-4 text-center"></i>Rating émetteur</span>
+                      <span class="status status-warn !py-0.5"><span class="dot"></span>BB+</span>
+                    </li>
+                  </ul>
+                </div>
+              </article>
+
+              <!-- Widget : Spreads de crédit -->
+              <article class="card glass-widget card-hover xl:col-span-2 overflow-hidden reveal" style="--rv-delay:140ms">
+                <header class="px-5 py-4 border-b border-slate-100/70 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="icon-chip"><i class="fa-solid fa-arrows-left-right"></i></span>
+                    <div>
+                      <h3 id="spreadTitle" class="text-sm font-bold text-navy-900 leading-tight">Spreads de crédit — OCP vs secteur</h3>
+                      <p class="text-xs text-slate-500 leading-tight mt-0.5">Base points sur 8 trimestres · référence secteur privé MAD</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-4 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-2"><span class="w-3.5 h-1 rounded-full bg-gold-500" aria-hidden="true"></span><span id="spreadLegend">OCP</span></span>
+                    <span class="inline-flex items-center gap-2"><span class="w-3.5 h-0.5 rounded-full bg-slate-400" aria-hidden="true"></span>Secteur</span>
+                  </div>
+                </header>
+                <div class="px-4 sm:px-6 pt-5 pb-2">
+                  <svg id="chartSpread" viewBox="0 0 640 280" class="w-full h-[260px]" role="img" aria-label="Évolution des spreads de crédit"></svg>
+                </div>
+                <div class="px-5 pb-5 flex flex-wrap items-center gap-2.5">
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">Spread actuel</span><b id="spStatNow" class="num text-gold-600">+82 PB</b></span>
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">Sur 8 trimestres</span><b id="spStatTrend" class="num text-emerald-600">−30 PB</b></span>
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">vs secteur</span><b id="spStatVs" class="num text-navy-900">+8 PB</b></span>
+                </div>
+              </article>
+
+              <!-- Widget : Échéancier & alertes -->
+              <article class="card glass-widget card-hover p-5 reveal" style="--rv-delay:260ms">
+                <header class="flex items-center gap-3 pb-4 border-b border-slate-100/70">
+                  <span class="icon-chip"><i class="fa-solid fa-bell"></i></span>
+                  <div class="flex-1">
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Échéancier &amp; alertes</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Flux à surveiller</p>
+                  </div>
+                  <span class="status status-info"><span class="dot"></span><span id="evCount">3</span>&nbsp;à venir</span>
+                </header>
+                <ul id="evList" class="mt-4 space-y-4"></ul>
+              </article>
+
+              <!-- Widget : MASI — indice général de la Bourse de Casablanca (démo) -->
+              <article class="card glass-widget card-hover xl:col-span-2 overflow-hidden reveal" style="--rv-delay:320ms">
+                <header class="px-5 py-4 border-b border-slate-100/70 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="icon-chip"><i class="fa-solid fa-building-columns"></i></span>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 leading-tight">MASI — Indice général de la Bourse de Casablanca</h3>
+                      <p class="text-xs text-slate-500 leading-tight mt-0.5">Évolution sur 12 semaines · données indicatives</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <p class="num text-lg font-bold text-navy-900 leading-none">15 483 <span class="text-xs font-semibold text-slate-500 font-sans">pts</span></p>
+                    <p class="text-xs font-semibold text-emerald-600 mt-1"><i class="fa-solid fa-arrow-trend-up mr-1"></i>+4,2 % cumul année</p>
+                  </div>
+                </header>
+                <div class="px-4 sm:px-6 pt-5 pb-2">
+                  <svg id="chartMasi" viewBox="0 0 640 240" class="w-full h-[220px]" role="img" aria-label="Évolution de l'indice MASI sur douze semaines"></svg>
+                </div>
+                <div class="px-5 pb-5 flex flex-wrap items-center gap-2.5">
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">Perf. 12 semaines</span><b class="num text-emerald-600">+4,0 %</b></span>
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">Plus haut 52 sem.</span><b class="num text-navy-900">15 483 pts</b></span>
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">Volatilité 30 j</span><b class="num text-navy-900">8,6 %</b></span>
+                </div>
+              </article>
+
+              <!-- Widget : fil d'actualité obligataire (flux indicatif de démonstration) -->
+              <article class="card glass-widget card-hover p-5 reveal" style="--rv-delay:380ms">
+                <header class="flex items-center gap-3 pb-4 border-b border-slate-100/70">
+                  <span class="icon-chip"><i class="fa-solid fa-satellite-dish"></i></span>
+                  <div class="flex-1">
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Fil d'actualité obligataire</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Flux marché en continu</p>
+                  </div>
+                  <span class="status status-ok"><span class="dot"></span>Direct</span>
+                </header>
+                <ul class="mt-4 space-y-4">
+                  <li class="flex items-start gap-3">
+                    <span class="mt-1.5 w-2 h-2 shrink-0 rounded-full bg-gold-500 ring-2 ring-gold-500/20" aria-hidden="true"></span>
+                    <div class="min-w-0">
+                      <p id="newsFirst" class="text-sm font-semibold text-navy-900 leading-snug">OCP 028/2024 — coupon annuel détachable le 5 décembre</p>
+                      <p class="text-xs text-slate-500 mt-0.5">Marché obligataire · il y a 26 min</p>
+                    </div>
+                  </li>
+                  <li class="flex items-start gap-3">
+                    <span class="mt-1.5 w-2 h-2 shrink-0 rounded-full bg-blue-500 ring-2 ring-blue-500/20" aria-hidden="true"></span>
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-navy-900 leading-snug">Courbe des taux MAD — 10 ans stable à 4,10 %</p>
+                      <p class="text-xs text-slate-500 mt-0.5">FACG Research · il y a 2 h</p>
+                    </div>
+                  </li>
+                  <li class="flex items-start gap-3">
+                    <span class="mt-1.5 w-2 h-2 shrink-0 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20" aria-hidden="true"></span>
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-navy-900 leading-snug">MASI en hausse de 0,42 % — plus haut annuel porté par le BTP</p>
+                      <p class="text-xs text-slate-500 mt-0.5">Bourse de Casablanca · il y a 5 h</p>
+                    </div>
+                  </li>
+                  <li class="flex items-start gap-3">
+                    <span class="mt-1.5 w-2 h-2 shrink-0 rounded-full bg-slate-400 ring-2 ring-slate-400/20" aria-hidden="true"></span>
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-navy-900 leading-snug">Trésor — nouvelle ligne de TCN, souscriptions ouvertes</p>
+                      <p class="text-xs text-slate-500 mt-0.5">Marché monétaire · hier</p>
+                    </div>
+                  </li>
+                </ul>
+              </article>
+            </div>
+          </section>
+
+          <!-- ╔══════════════════════════════════════════════════════════════╗
+               ║  MODULES v2.3 — inspirés de la structure de navigation Emissia ║
+               ║  Portefeuille · Analyse · Risques · Prévisions · Rapports      ║
+               ╚══════════════════════════════════════════════════════════════╝ -->
+
+          <!-- ============ MODULE : PORTEFEUILLE ============ -->
+          <section id="portefeuille" class="scroll-mt-24" aria-labelledby="t-portefeuille">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-lg bg-gradient-to-br from-navy-800 to-navy-950 text-gold-300 flex items-center justify-center shadow-sm ring-1 ring-gold-500/30"><i class="fa-solid fa-briefcase"></i></span>
+                <div>
+                  <h2 id="t-portefeuille" class="text-lg font-bold text-navy-900 leading-tight">Portefeuille</h2>
+                  <p id="pfSubtitle" class="text-sm text-slate-500">Lignes obligataires suivies — encours, rendement, durée et échéancier du capital</p>
+                </div>
+              </div>
+              <span class="badge-chip bg-white/80 backdrop-blur text-slate-500 ring-1 ring-slate-200"><i class="fa-solid fa-database text-[9px] text-slate-400"></i>Valorisation au <span id="pfValDate">17 novembre 2026</span> — données de démonstration</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
+              <article class="card card-hover p-5 flex items-start justify-between gap-4 reveal">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Encours total</p>
+                  <p class="mt-2 text-2xl font-bold text-navy-900 num" id="pfKpiEncours">—</p>
+                  <p class="mt-1 text-xs text-slate-500" id="pfKpiEncoursSub"></p>
+                </div>
+                <span class="w-10 h-10 shrink-0 rounded-lg bg-gradient-to-br from-navy-50 to-blue-50 text-navy-700 flex items-center justify-center ring-1 ring-navy-200/50"><i class="fa-solid fa-sack-dollar"></i></span>
+              </article>
+              <article class="card card-hover p-5 flex items-start justify-between gap-4 reveal" style="--rv-delay:90ms">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Lignes suivies</p>
+                  <p class="mt-2 text-2xl font-bold text-navy-900 num" id="pfKpiLignes">—</p>
+                  <p class="mt-1 text-xs text-slate-500" id="pfKpiLignesSub"></p>
+                </div>
+                <span class="w-10 h-10 shrink-0 rounded-lg bg-gradient-to-br from-blue-50 to-sky-50 text-blue-700 flex items-center justify-center ring-1 ring-blue-200/50"><i class="fa-solid fa-layer-group"></i></span>
+              </article>
+              <article class="card card-hover p-5 flex items-start justify-between gap-4 reveal" style="--rv-delay:180ms">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Taux nominal moyen</p>
+                  <p class="mt-2 text-2xl font-bold text-navy-900 num" id="pfKpiTaux">—</p>
+                  <p class="mt-1 text-xs text-slate-500">Moyenne pondérée par l'encours</p>
+                </div>
+                <span class="w-10 h-10 shrink-0 rounded-lg bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-700 flex items-center justify-center ring-1 ring-emerald-200/50"><i class="fa-solid fa-percent"></i></span>
+              </article>
+              <article class="card card-hover p-5 flex items-start justify-between gap-4 reveal" style="--rv-delay:270ms">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Durée modifiée</p>
+                  <p class="mt-2 text-2xl font-bold text-navy-900 num" id="pfKpiDur">—</p>
+                  <p class="mt-1 text-xs text-slate-500">Moyenne pondérée par l'encours</p>
+                </div>
+                <span class="w-10 h-10 shrink-0 rounded-lg bg-gradient-to-br from-amber-50 to-orange-50 text-amber-700 flex items-center justify-center ring-1 ring-amber-200/50"><i class="fa-regular fa-clock"></i></span>
+              </article>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+              <!-- Tableau des lignes -->
+              <article class="card card-hover xl:col-span-2 overflow-hidden reveal">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="icon-chip"><i class="fa-solid fa-table-list"></i></span>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 leading-tight">Lignes du portefeuille</h3>
+                      <p class="text-xs text-slate-500 leading-tight mt-0.5">Cliquez sur un en-tête de colonne pour trier · montants en MMAD</p>
+                    </div>
+                  </div>
+                  <button type="button" id="pfExportCsv" class="btn-secondary !px-4 !py-2"><i class="fa-solid fa-file-csv text-emerald-600"></i>Exporter CSV</button>
+                </header>
+                <div id="pfChips" class="px-5 py-3 border-b border-slate-100/80 flex flex-wrap gap-2"></div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm pf-table min-w-[740px]">
+                    <thead>
+                      <tr class="bg-navy-50/70 border-b border-slate-200/70">
+                        <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600 cursor-pointer select-none" data-pf-sort="id">Émission <i class="fa-solid fa-sort text-slate-300 ml-1" data-sort-ico></i></th>
+                        <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600 cursor-pointer select-none" data-pf-sort="secteur">Secteur <i class="fa-solid fa-sort text-slate-300 ml-1" data-sort-ico></i></th>
+                        <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600 cursor-pointer select-none" data-pf-sort="montant">Encours <i class="fa-solid fa-sort text-slate-300 ml-1" data-sort-ico></i></th>
+                        <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600 cursor-pointer select-none" data-pf-sort="taux">Taux <i class="fa-solid fa-sort text-slate-300 ml-1" data-sort-ico></i></th>
+                        <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600 cursor-pointer select-none" data-pf-sort="echeance">Échéance <i class="fa-solid fa-sort text-slate-300 ml-1" data-sort-ico></i></th>
+                        <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600 cursor-pointer select-none" data-pf-sort="dur">Durée mod. <i class="fa-solid fa-sort text-slate-300 ml-1" data-sort-ico></i></th>
+                        <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Poids</th>
+                      </tr>
+                    </thead>
+                    <tbody id="pfTbody" class="divide-y divide-slate-100"></tbody>
+                    <tfoot id="pfTfoot"></tfoot>
+                  </table>
+                </div>
+                <div class="px-5 py-3 bg-white/60 border-t border-slate-100 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
+                  <p>Les <span class="font-semibold text-navy-800">émissions actives</span> du tableau de bord correspondent aux opérations en cours de gestion ; ce tableau détaille l'ensemble des lignes suivies.</p>
+                  <p class="admin-only flex items-center gap-1.5"><i class="fa-solid fa-circle-info text-slate-400"></i>Émetteurs autres qu'OCP : noms fictifs de démonstration</p>
+                </div>
+              </article>
+
+              <!-- Répartition sectorielle -->
+              <article class="card card-hover p-5 reveal" style="--rv-delay:90ms">
+                <header class="flex items-center gap-3 pb-4 border-b border-slate-100/80">
+                  <span class="icon-chip"><i class="fa-solid fa-chart-pie"></i></span>
+                  <div>
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Répartition par secteur</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Poids dans l'encours</p>
+                  </div>
+                </header>
+                <div class="mt-4 flex justify-center">
+                  <svg id="chartSecteur" viewBox="0 0 200 200" class="w-48 h-48" role="img" aria-label="Répartition sectorielle de l'encours"></svg>
+                </div>
+                <ul id="pfLegend" class="mt-4 space-y-2.5 text-sm"></ul>
+              </article>
+
+              <!-- Échéancier du capital -->
+              <article class="card card-hover xl:col-span-2 overflow-hidden reveal">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="icon-chip"><i class="fa-solid fa-calendar-check"></i></span>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 leading-tight">Échéancier du capital</h3>
+                      <p class="text-xs text-slate-500 leading-tight mt-0.5">Remboursements in fine par année d'échéance · MMAD</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-4 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-gold-500" aria-hidden="true"></span>Prochaine échéance</span>
+                    <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-blue-600" aria-hidden="true"></span>Échéances ultérieures</span>
+                  </div>
+                </header>
+                <div class="px-4 sm:px-6 pt-5 pb-4">
+                  <svg id="chartEcheancier" viewBox="0 0 640 260" class="w-full h-[250px]" role="img" aria-label="Échéancier du capital par année"></svg>
+                </div>
+              </article>
+
+              <!-- Expositions par émetteur -->
+              <article class="card card-hover p-5 reveal" style="--rv-delay:90ms">
+                <header class="flex items-center gap-3 pb-4 border-b border-slate-100/80">
+                  <span class="icon-chip"><i class="fa-solid fa-building-columns"></i></span>
+                  <div>
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Expositions par émetteur</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Classement par encours</p>
+                  </div>
+                </header>
+                <ul id="pfIssuers" class="mt-4 space-y-4"></ul>
+              </article>
+            </div>
+          </section>
+
+          <!-- ============ MODULE : ANALYSE (RENDEMENT & FLUX) ============ -->
+          <section id="analyse" class="scroll-mt-24" aria-labelledby="t-analyse">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-lg bg-gradient-to-br from-navy-800 to-navy-950 text-gold-300 flex items-center justify-center shadow-sm ring-1 ring-gold-500/30"><i class="fa-solid fa-magnifying-glass-chart"></i></span>
+                <div>
+                  <h2 id="t-analyse" class="text-lg font-bold text-navy-900 leading-tight">Analyse de Rendement</h2>
+                  <p class="text-sm text-slate-500">Rendement actuariel, durée, convexité et flux de l'émission en cours de saisie</p>
+                </div>
+              </div>
+              <span class="badge-chip bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"><i class="fa-solid fa-link text-[9px]"></i>Synchronisé avec « Nouvel Emprunt Obligataire »</span>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+              <!-- Paramètres retenus -->
+              <article class="card card-hover reveal">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex items-center gap-3">
+                  <span class="icon-chip"><i class="fa-solid fa-sliders"></i></span>
+                  <div>
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Paramètres retenus</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Issus du formulaire de saisie</p>
+                  </div>
+                </header>
+                <div class="p-5 space-y-4">
+                  <ul class="space-y-3 text-sm">
+                    <li class="flex items-start justify-between gap-4"><span class="text-slate-600 shrink-0">Émission</span><span id="anIntitule" class="font-semibold text-navy-900 text-right leading-snug">—</span></li>
+                    <li class="flex items-center justify-between gap-4"><span class="text-slate-600">Montant</span><span id="anMontant" class="font-bold text-navy-900 num">—</span></li>
+                    <li class="flex items-center justify-between gap-4"><span class="text-slate-600">Taux nominal</span><span id="anTaux" class="font-bold text-navy-900 num">—</span></li>
+                    <li class="flex items-center justify-between gap-4"><span class="text-slate-600">Maturité</span><span id="anMaturite" class="font-bold text-navy-900 num">—</span></li>
+                    <li class="flex items-center justify-between gap-4"><span class="text-slate-600">Coupons</span><span id="anFreq" class="font-bold text-navy-900">—</span></li>
+                    <li class="flex items-center justify-between gap-4"><span class="text-slate-600">Prix d'émission</span><span id="anPrixEm" class="font-bold text-navy-900 num">—</span></li>
+                  </ul>
+                  <div class="border-t border-slate-100 pt-4">
+                    <label for="anPrix" class="field-label">Prix de simulation (% du nominal)</label>
+                    <div class="relative">
+                      <input id="anPrix" type="number" min="1" max="200" step="0.01" class="field-input pr-9" placeholder="99.75">
+                      <span class="absolute inset-y-0 right-3 flex items-center text-[11px] font-bold text-slate-400 pointer-events-none">%</span>
+                    </div>
+                    <p class="field-hint"><i class="fa-solid fa-circle-info text-slate-400"></i>Par défaut : prix d'émission. Modifiez-le pour simuler un prix de marché.</p>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <a href="#nouvel-emprunt" class="no-souscripteur btn-secondary flex-1 !py-2 !px-3 text-xs"><i class="fa-solid fa-pen text-[10px]"></i>Modifier</a>
+                    <button type="button" id="anResetPrix" class="btn-secondary flex-1 !py-2 !px-3 text-xs"><i class="fa-solid fa-rotate-left text-[10px]"></i>Prix d'émission</button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Indicateurs -->
+              <article class="card card-hover xl:col-span-2 reveal" style="--rv-delay:90ms">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="icon-chip"><i class="fa-solid fa-chart-simple"></i></span>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 leading-tight">Indicateurs de rendement et de risque de taux</h3>
+                      <p class="text-xs text-slate-500 leading-tight mt-0.5">Calculés à la date de jouissance sur les flux contractuels</p>
+                    </div>
+                  </div>
+                  <span id="anStatus" class="status status-ok"><span class="dot"></span>Calcul à jour</span>
+                </header>
+                <div class="p-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div class="metric"><p class="metric-label">Rendement actuariel</p><p class="metric-val text-blue-700" id="anYtm">—</p></div>
+                  <div class="metric"><p class="metric-label">Prime vs courbe</p><p class="metric-val" id="anPrime">—</p></div>
+                  <div class="metric"><p class="metric-label">Durée de Macaulay</p><p class="metric-val" id="anMac">—</p></div>
+                  <div class="metric"><p class="metric-label">Durée modifiée</p><p class="metric-val" id="anMod">—</p></div>
+                  <div class="metric"><p class="metric-label">Convexité</p><p class="metric-val" id="anConv">—</p></div>
+                  <div class="metric"><p class="metric-label">Coupon annuel</p><p class="metric-val" id="anCoupon">—</p></div>
+                  <div class="metric"><p class="metric-label">Total des intérêts</p><p class="metric-val" id="anInterets">—</p></div>
+                  <div class="metric"><p class="metric-label">Produit net levé</p><p class="metric-val" id="anProduit">—</p></div>
+                </div>
+                <div class="px-5 pb-5 flex flex-wrap items-center gap-2.5">
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">Courbe MAD à la maturité</span><b class="num text-navy-900" id="anCourbe">—</b></span>
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">Sensibilité de l'émission à +100 PB</span><b class="num text-emerald-600" id="anSens">—</b></span>
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">Décote / prime d'émission</span><b class="num text-navy-900" id="anDecote">—</b></span>
+                </div>
+              </article>
+
+              <!-- Échéancier des flux -->
+              <article class="card card-hover xl:col-span-2 overflow-hidden reveal">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="icon-chip"><i class="fa-solid fa-list-ol"></i></span>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 leading-tight">Échéancier des flux de l'émission</h3>
+                      <p class="text-xs text-slate-500 leading-tight mt-0.5">Coupons et remboursement in fine · <span id="anFluxCount">—</span></p>
+                    </div>
+                  </div>
+                  <button type="button" id="anExportCsv" class="btn-secondary !px-4 !py-2"><i class="fa-solid fa-file-csv text-emerald-600"></i>Exporter CSV</button>
+                </header>
+                <div class="overflow-auto max-h-80">
+                  <table class="w-full text-sm min-w-[640px]">
+                    <thead class="sticky top-0 z-10">
+                      <tr class="bg-navy-50 border-b border-slate-200/70">
+                        <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">N°</th>
+                        <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Date</th>
+                        <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Coupon</th>
+                        <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Remboursement</th>
+                        <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Flux total</th>
+                        <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Capital restant dû</th>
+                      </tr>
+                    </thead>
+                    <tbody id="anFluxTbody" class="divide-y divide-slate-100"></tbody>
+                    <tfoot id="anFluxTfoot"></tfoot>
+                  </table>
+                </div>
+              </article>
+
+              <!-- Commentaire IA -->
+              <article class="card card-hover p-5 reveal" style="--rv-delay:90ms">
+                <header class="flex items-center gap-3 pb-4 border-b border-slate-100/80">
+                  <span class="icon-chip"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                  <div class="flex-1">
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Commentaire d'analyse IA</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Généré par l'IA de la plateforme</p>
+                  </div>
+                </header>
+                <div id="anAiOut" class="mt-4 text-[13px] leading-relaxed text-slate-600 space-y-2 max-h-56 overflow-auto">
+                  <p class="italic text-slate-400">Générez une lecture synthétique du rendement, du positionnement face à la courbe et des points de vigilance.</p>
+                </div>
+                <button type="button" id="anAiBtn" class="btn-primary w-full mt-4"><i class="fa-solid fa-wand-magic-sparkles"></i>Analyser avec l'IA</button>
+              </article>
+
+              <!-- Analyse sectorielle -->
+              <article class="card card-hover xl:col-span-3 overflow-hidden reveal">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="icon-chip"><i class="fa-solid fa-industry"></i></span>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 leading-tight">Analyse sectorielle comparée</h3>
+                      <p class="text-xs text-slate-500 leading-tight mt-0.5">Taux, spread et durée moyens par secteur — pondérés par l'encours</p>
+                    </div>
+                  </div>
+                </header>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm min-w-[720px]">
+                    <thead>
+                      <tr class="bg-navy-50/70 border-b border-slate-200/70">
+                        <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Secteur</th>
+                        <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Encours (MMAD)</th>
+                        <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Poids</th>
+                        <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Taux moyen</th>
+                        <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Spread moyen</th>
+                        <th scope="col" class="td text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Durée mod.</th>
+                        <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Signal</th>
+                      </tr>
+                    </thead>
+                    <tbody id="anSectTbody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ============ MODULE : GESTION DES RISQUES ============ -->
+          <section id="risques" class="scroll-mt-24" aria-labelledby="t-risques">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-lg bg-gradient-to-br from-navy-800 to-navy-950 text-gold-300 flex items-center justify-center shadow-sm ring-1 ring-gold-500/30"><i class="fa-solid fa-shield-halved"></i></span>
+                <div>
+                  <h2 id="t-risques" class="text-lg font-bold text-navy-900 leading-tight">Gestion des Risques</h2>
+                  <p class="text-sm text-slate-500">VaR, stress tests de taux, limites de concentration et covenants</p>
+                </div>
+              </div>
+              <span class="status status-warn"><span class="dot"></span>Profil de risque modéré</span>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+              <!-- VaR -->
+              <article class="card card-hover reveal">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex items-center gap-3">
+                  <span class="icon-chip"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                  <div>
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Value-at-Risk &amp; Expected Shortfall</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Méthode paramétrique (loi normale)</p>
+                  </div>
+                </header>
+                <div class="p-5 space-y-4">
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label for="rkHorizon" class="field-label">Horizon d'analyse</label>
+                      <select id="rkHorizon" class="field-input">
+                        <option value="0.0833">1 mois</option>
+                        <option value="0.25">3 mois</option>
+                        <option value="1" selected>1 an</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="rkConf" class="field-label">Niveau de confiance</label>
+                      <select id="rkConf" class="field-input">
+                        <option value="90">90 %</option>
+                        <option value="95" selected>95 %</option>
+                        <option value="99">99 %</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-3">
+                    <div class="metric !px-3"><p class="metric-label">VaR</p><p class="metric-val !text-lg" id="rkVar">—</p><p class="text-[10px] text-slate-500 mt-0.5">% NAV</p></div>
+                    <div class="metric !px-3"><p class="metric-label">ES</p><p class="metric-val !text-lg" id="rkEs">—</p><p class="text-[10px] text-slate-500 mt-0.5">% NAV</p></div>
+                    <div class="metric !px-3"><p class="metric-label">Perte VaR</p><p class="metric-val !text-lg" id="rkLoss">—</p><p class="text-[10px] text-slate-500 mt-0.5">MMAD</p></div>
+                  </div>
+                  <p class="field-hint"><i class="fa-solid fa-circle-info text-slate-400"></i>Calibré sur une VaR 95 % à 1 an de 3,2 % de la NAV (valeur du panel Analyse de Marché).</p>
+                </div>
+              </article>
+
+              <!-- Stress test -->
+              <article class="card card-hover xl:col-span-2 reveal" style="--rv-delay:90ms">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex items-center gap-3">
+                  <span class="icon-chip"><i class="fa-solid fa-arrow-trend-down"></i></span>
+                  <div>
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Stress test — choc parallèle de la courbe des taux</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Approximation par la durée modifiée du portefeuille (4,6 ans)</p>
+                  </div>
+                </header>
+                <div class="p-5 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <label for="rkShock" class="field-label !mb-0">Choc de taux</label>
+                      <span class="num text-sm font-bold text-navy-900" id="rkShockVal">+100 PB</span>
+                    </div>
+                    <input id="rkShock" type="range" min="-200" max="300" step="25" value="100" class="w-full accent-blue-700">
+                    <div class="flex justify-between text-[10px] text-slate-400 num mt-1"><span>−200</span><span>0</span><span>+300 PB</span></div>
+                    <div class="mt-4 grid grid-cols-3 gap-3">
+                      <div class="metric !px-3"><p class="metric-label">Variation</p><p class="metric-val !text-lg" id="rkImpactPct">—</p></div>
+                      <div class="metric !px-3"><p class="metric-label">Impact</p><p class="metric-val !text-lg" id="rkImpactMad">—</p><p class="text-[10px] text-slate-500 mt-0.5">MMAD</p></div>
+                      <div class="metric !px-3"><p class="metric-label">10 ans après choc</p><p class="metric-val !text-lg" id="rkNewYield">—</p></div>
+                    </div>
+                  </div>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                      <thead>
+                        <tr class="bg-navy-50/70 border-b border-slate-200/70">
+                          <th scope="col" class="px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Scénario</th>
+                          <th scope="col" class="px-3 py-2.5 text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">Variation</th>
+                          <th scope="col" class="px-3 py-2.5 text-right text-[11px] font-bold uppercase tracking-wider text-navy-600">MMAD</th>
+                        </tr>
+                      </thead>
+                      <tbody id="rkPresets" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Concentration (inter-émetteurs : Administrateur uniquement) -->
+              <article class="card card-hover xl:col-span-2 reveal admin-only scope-all-only">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="icon-chip"><i class="fa-solid fa-bullseye"></i></span>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 leading-tight">Limites de concentration</h3>
+                      <p class="text-xs text-slate-500 leading-tight mt-0.5">Poids dans l'encours vs limite interne</p>
+                    </div>
+                  </div>
+                  <span id="rkConcStatus" class="status status-warn"><span class="dot"></span>—</span>
+                </header>
+                <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-8">
+                  <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-3">Par émetteur <span class="text-slate-400 normal-case font-semibold">· limite 30 %</span></p>
+                    <ul id="rkConcIssuers" class="space-y-4"></ul>
+                  </div>
+                  <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-3">Par secteur <span class="text-slate-400 normal-case font-semibold">· limite 35 %</span></p>
+                    <ul id="rkConcSect" class="space-y-4"></ul>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Covenants (données disponibles pour OCP SA uniquement) -->
+              <article id="cvCard" class="card card-hover p-5 reveal scope-ocp-only" style="--rv-delay:90ms">
+                <header class="flex items-center gap-3 pb-4 border-b border-slate-100/80">
+                  <span class="icon-chip"><i class="fa-solid fa-file-signature"></i></span>
+                  <div class="flex-1">
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Covenants &amp; ratios</h3>
+                    <p id="cvSub" class="text-xs text-slate-500 leading-tight mt-0.5">Émetteur OCP — démonstration</p>
+                  </div>
+                  <span id="cvStatus" class="status status-ok"><span class="dot"></span>Respectés</span>
+                </header>
+                <ul id="cvList" class="mt-4 space-y-4 text-sm">
+                  <li>
+                    <div class="flex items-center justify-between gap-3"><span class="text-slate-600">DSCR</span><span class="font-bold text-navy-900 num">2,1x <span class="text-xs font-semibold text-slate-400 font-sans">/ min 1,5x</span></span></div>
+                    <div class="mt-1.5 h-1.5 rounded-full bg-slate-200/80 overflow-hidden"><div class="h-full rounded-full bg-emerald-500" style="width:70%"></div></div>
+                  </li>
+                  <li>
+                    <div class="flex items-center justify-between gap-3"><span class="text-slate-600">Levier (dette nette / EBITDA)</span><span class="font-bold text-navy-900 num">2,4x <span class="text-xs font-semibold text-slate-400 font-sans">/ max 3,5x</span></span></div>
+                    <div class="mt-1.5 h-1.5 rounded-full bg-slate-200/80 overflow-hidden"><div class="h-full rounded-full bg-emerald-500" style="width:69%"></div></div>
+                  </li>
+                  <li>
+                    <div class="flex items-center justify-between gap-3"><span class="text-slate-600">Couverture des intérêts</span><span class="font-bold text-navy-900 num">5,8x <span class="text-xs font-semibold text-slate-400 font-sans">/ min 3,0x</span></span></div>
+                    <div class="mt-1.5 h-1.5 rounded-full bg-slate-200/80 overflow-hidden"><div class="h-full rounded-full bg-emerald-500" style="width:97%"></div></div>
+                  </li>
+                </ul>
+              </article>
+
+              <!-- Matrice des risques -->
+              <article class="card card-hover xl:col-span-3 overflow-hidden reveal">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex items-center gap-3">
+                  <span class="icon-chip"><i class="fa-solid fa-table-cells"></i></span>
+                  <div>
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Matrice des risques</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Synthèse des expositions calculées à partir du portefeuille</p>
+                  </div>
+                </header>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm min-w-[720px]">
+                    <thead>
+                      <tr class="bg-navy-50/70 border-b border-slate-200/70">
+                        <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Catégorie de risque</th>
+                        <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Indicateur</th>
+                        <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Niveau</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rkMatrix" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ============ MODULE : PRÉVISIONS ============ -->
+          <section id="previsions" class="scroll-mt-24" aria-labelledby="t-previsions">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-lg bg-gradient-to-br from-navy-800 to-navy-950 text-gold-300 flex items-center justify-center shadow-sm ring-1 ring-gold-500/30"><i class="fa-solid fa-chart-column"></i></span>
+                <div>
+                  <h2 id="t-previsions" class="text-lg font-bold text-navy-900 leading-tight">Prévisions</h2>
+                  <p class="text-sm text-slate-500">Scénarios de taux, coût de refinancement et flux de trésorerie prévisionnels</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100/90 rounded-lg" id="pvSeg" role="group" aria-label="Scénario de taux">
+                <button type="button" class="seg active justify-center" data-scen="central"><i class="fa-solid fa-equals text-[10px]"></i>Central</button>
+                <button type="button" class="seg justify-center" data-scen="haussier"><i class="fa-solid fa-arrow-trend-up text-[10px]"></i>Haussier</button>
+                <button type="button" class="seg justify-center" data-scen="baissier"><i class="fa-solid fa-arrow-trend-down text-[10px]"></i>Baissier</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+              <article class="card card-hover xl:col-span-2 overflow-hidden reveal">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="icon-chip"><i class="fa-solid fa-chart-line"></i></span>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 leading-tight">Projection du taux 10 ans — Marché obligataire MAD</h3>
+                      <p class="text-xs text-slate-500 leading-tight mt-0.5">Scénarios indicatifs sur 4 trimestres · départ à 4,10 %</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-4 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-2"><span class="w-3.5 h-1 rounded-full bg-blue-600" aria-hidden="true"></span>Central</span>
+                    <span class="inline-flex items-center gap-2"><span class="w-3.5 h-1 rounded-full bg-copper-500" aria-hidden="true"></span>Haussier</span>
+                    <span class="inline-flex items-center gap-2"><span class="w-3.5 h-1 rounded-full bg-navy-600" aria-hidden="true"></span>Baissier</span>
+                  </div>
+                </header>
+                <div class="px-4 sm:px-6 pt-5 pb-2">
+                  <svg id="chartPrevision" viewBox="0 0 640 280" class="w-full h-[270px]" role="img" aria-label="Projection du taux 10 ans selon trois scénarios"></svg>
+                </div>
+                <div class="px-5 pb-5 flex flex-wrap items-center gap-2.5">
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">10 ans à T4 2027</span><b class="num text-blue-700" id="pvStat10">—</b></span>
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">Écart vs aujourd'hui</span><b class="num text-navy-900" id="pvStatDelta">—</b></span>
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">Scénario</span><b class="text-navy-900" id="pvStatScen">—</b></span>
+                </div>
+              </article>
+
+              <article id="pvRefiCard" class="card card-hover p-5 reveal" style="--rv-delay:90ms">
+                <header class="flex items-center gap-3 pb-4 border-b border-slate-100/80">
+                  <span class="icon-chip"><i class="fa-solid fa-rotate"></i></span>
+                  <div class="flex-1">
+                    <h3 id="pvRefiTitle" class="text-sm font-bold text-navy-900 leading-tight">—</h3>
+                    <p id="pvRefiSub" class="text-xs text-slate-500 leading-tight mt-0.5">—</p>
+                  </div>
+                </header>
+                <ul class="mt-4 space-y-3 text-sm">
+                  <li class="flex items-center justify-between gap-3"><span class="text-slate-600">Taux actuel de la ligne</span><span id="pvRefiTaux" class="font-bold text-navy-900 num">—</span></li>
+                  <li class="flex items-center justify-between gap-3"><span class="text-slate-600">Courbe 5 ans (T4 2026)</span><span class="font-bold text-navy-900 num">3,55 %</span></li>
+                  <li class="flex items-center justify-between gap-3"><span class="text-slate-600">Effet du scénario (T1 2027)</span><span class="font-bold text-navy-900 num" id="pvRefiShift">—</span></li>
+                  <li class="flex items-center justify-between gap-3"><span id="pvRefiSpreadLbl" class="text-slate-600">Spread OCP</span><span id="pvRefiSpread" class="font-bold text-navy-900 num">—</span></li>
+                  <li class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100"><span class="text-slate-700 font-semibold">Coût de refinancement estimé</span><span class="font-bold text-blue-700 num" id="pvRefiRate">—</span></li>
+                  <li class="flex items-center justify-between gap-3"><span class="text-slate-700 font-semibold">Économie annuelle estimée</span><span class="font-bold num" id="pvRefiSaving">—</span></li>
+                </ul>
+                <p class="mt-4 text-[11px] text-slate-500 flex items-start gap-1.5"><i class="fa-solid fa-circle-info text-slate-400 mt-0.5"></i>Hypothèse : nouvelle émission à 5 ans au niveau de la courbe 5 ans majoré du spread actuel de l'émetteur.</p>
+              </article>
+
+              <article id="pvScnCard" class="hidden card p-5 xl:col-span-3">
+                <h3 id="pvScnTitle" class="text-sm font-bold text-navy-900 mb-3"></h3>
+                <div id="pvScnBody"></div>
+              </article>
+
+              <article class="card card-hover xl:col-span-3 overflow-hidden reveal">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="icon-chip"><i class="fa-solid fa-money-bill-transfer"></i></span>
+                    <div>
+                      <h3 class="text-sm font-bold text-navy-900 leading-tight">Flux de trésorerie prévisionnels du portefeuille</h3>
+                      <p class="text-xs text-slate-500 leading-tight mt-0.5">Coupons et remboursements à recevoir après le <span id="pvValDate">17/11/2026</span> · MMAD</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-4 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-blue-600" aria-hidden="true"></span>Coupons</span>
+                    <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-gold-500" aria-hidden="true"></span>Remboursements</span>
+                  </div>
+                </header>
+                <div class="px-4 sm:px-6 pt-5 pb-2">
+                  <svg id="chartFlux" viewBox="0 0 640 280" class="w-full h-[270px]" role="img" aria-label="Flux de trésorerie prévisionnels par année"></svg>
+                </div>
+                <div class="px-5 pb-5 flex flex-wrap items-center gap-2.5">
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">Total coupons</span><b class="num text-blue-700" id="pvTotCoupons">—</b></span>
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">Total remboursements</span><b class="num text-gold-600" id="pvTotPrincipal">—</b></span>
+                  <span class="stat-chip"><span class="text-[11px] text-slate-500">Année la plus chargée</span><b class="num text-navy-900" id="pvPeak">—</b></span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ============ MODULE : RAPPORTS ============ -->
+          <section id="rapports" class="scroll-mt-24" aria-labelledby="t-rapports">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-lg bg-gradient-to-br from-navy-800 to-navy-950 text-gold-300 flex items-center justify-center shadow-sm ring-1 ring-gold-500/30"><i class="fa-solid fa-file-lines"></i></span>
+                <div>
+                  <h2 id="t-rapports" class="text-lg font-bold text-navy-900 leading-tight">Rapports</h2>
+                  <p class="text-sm text-slate-500">Générez les rapports de pilotage en PDF ou CSV à partir des données de la plateforme</p>
+                </div>
+              </div>
+              <span id="rpCount" class="badge-chip bg-white/80 backdrop-blur text-slate-600 ring-1 ring-slate-200">0 rapport généré</span>
+            </div>
+
+            <div id="rpGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+
+            <article class="card card-hover overflow-hidden mt-5 reveal">
+              <header class="px-5 py-4 border-b border-slate-100/80 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="icon-chip"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                  <div>
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Historique des rapports générés</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Conservé localement dans ce navigateur</p>
+                  </div>
+                </div>
+                <button type="button" id="rpClear" class="text-xs font-semibold text-red-600 hover:underline px-2 py-1">Effacer l'historique</button>
+              </header>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm min-w-[640px]">
+                  <thead>
+                    <tr class="bg-navy-50/70 border-b border-slate-200/70">
+                      <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Rapport</th>
+                      <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Fichier</th>
+                      <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Format</th>
+                      <th scope="col" class="td text-left text-[11px] font-bold uppercase tracking-wider text-navy-600">Généré le</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rpHistory" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+
+          <!-- ============ SECTION 3 : GÉNÉRATION DE DOCUMENTS ============ -->
+          <section id="generer-documents" class="scroll-mt-24 no-souscripteur" aria-labelledby="t-generer">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-lg bg-gradient-to-br from-navy-800 to-navy-950 text-white flex items-center justify-center shadow-sm ring-1 ring-white/10"><i class="fa-solid fa-file-export"></i></span>
+                <div>
+                  <h2 id="t-generer" class="text-lg font-bold text-navy-900 leading-tight">Génération de Documents</h2>
+                  <p class="text-sm text-slate-500">Module de sortie — prévisualisez et produisez les supports officiels</p>
+                </div>
+              </div>
+              <span class="badge-chip bg-white/80 backdrop-blur text-slate-600 ring-1 ring-slate-200">Module v2.2</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+
+              <!-- Aperçu du communiqué -->
+              <article class="lg:col-span-2 card card-hover overflow-hidden">
+                <header class="px-5 py-3.5 border-b border-slate-100 bg-white/60 backdrop-blur flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="flex gap-1.5 shrink-0" aria-hidden="true">
+                      <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>
+                      <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    </span>
+                    <p class="text-sm font-semibold text-navy-900 truncate">Aperçu — Communiqué de presse</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span id="prevBadge" class="badge-chip bg-amber-50 text-amber-700 ring-1 ring-amber-200"><i class="fa-solid fa-pen text-[9px]"></i>Brouillon</span>
+                    <button id="btnRefreshPreview" class="doc-action" aria-label="Actualiser l'aperçu" title="Actualiser l'aperçu"><i class="fa-solid fa-rotate"></i></button>
+                  </div>
+                </header>
+
+                <div class="p-5 sm:p-8 bg-navy-50/50">
+                  <div id="previewPaper" class="mx-auto max-w-2xl bg-white shadow-md border border-slate-200 px-6 sm:px-10 py-8 font-serif text-[13.5px] leading-relaxed text-slate-700">
+                    <p class="flex items-center justify-between text-[10px] tracking-[0.18em] font-sans font-bold text-slate-400">
+                      <span>DOCUMENT OFFICIEL</span>
+                      <span id="cpRef">RÉF. CP-028/2024</span>
+                    </p>
+                    <h3 class="text-center font-bold text-navy-950 text-lg tracking-[0.15em] mt-5">COMMUNIQUÉ DE PRESSE</h3>
+                    <p id="prevDate" class="text-center italic text-slate-500 mt-1.5 text-xs font-sans">Casablanca, le 17 novembre 2026</p>
+                    <hr class="my-5 border-slate-200">
+
+                    <h4 class="font-bold text-navy-900 text-[15px] leading-snug">
+                      <span class="tok-issuer">OCP SA</span> procède à l'émission d'un emprunt obligataire de
+                      <span class="tok-montant">—</span> <span class="tok-devise">MAD</span>
+                    </h4>
+                    <p class="mt-3">
+                      <span class="tok-issuer">OCP SA</span><span class="tok-secteurtxt"> (secteur d'activité : Mines &amp; Chimie)</span> annonce le lancement d'une émission obligataire d'un montant global de
+                      <span class="tok-montant">—</span> <span class="tok-devise">MAD</span>, répartie en
+                      <span class="tok-titres">—</span> titres d'une valeur nominale de <span class="tok-nominal">—</span>
+                      <span class="tok-devise">MAD</span>, souscrits au prix de <span class="tok-prix">—</span> % du nominal.
+                    </p>
+                    <p class="mt-3">
+                      L'opération, d'une durée de <span class="tok-maturite">—</span> ans, est assortie d'un taux d'intérêt
+                      <span class="tok-tauxtype">fixe</span> de <span class="tok-taux">—</span> %. L'emprunt jouira à compter du
+                      <span class="tok-jouissance">—</span> et arrivera à échéance le
+                      <span class="tok-echeance">—</span> (<span class="tok-idlabel">code ISIN</span> : <span class="tok-isin font-mono">—</span>).
+                    </p>
+
+                    <div id="previewSkeleton">
+                      <div class="mt-4 space-y-2.5" aria-hidden="true">
+                        <div class="skeleton-bar w-full"></div>
+                        <div class="skeleton-bar w-11/12"></div>
+                        <div class="skeleton-bar w-8/12"></div>
+                      </div>
+                      <div class="mt-3 space-y-2.5" aria-hidden="true">
+                        <div class="skeleton-bar w-10/12"></div>
+                        <div class="skeleton-bar w-full"></div>
+                        <div class="skeleton-bar w-5/12"></div>
+                      </div>
+                      <p class="mt-4 text-[11px] italic text-slate-400 font-sans">
+                        La suite du document (mentions légales, tableau d'amortissement, signataires) sera générée automatiquement via l'IA.
+                      </p>
+                    </div>
+                    <div id="aiGeneratedBody" class="hidden mt-4 space-y-3 text-justify"></div>
+                    <div id="cpScenario" class="hidden mt-4"></div>
+
+                    <div class="mt-8 flex justify-end">
+                      <div class="text-right">
+                        <div class="h-px w-44 bg-slate-300 mb-2" aria-hidden="true"></div>
+                        <p class="font-semibold text-navy-900"><span class="tok-signataire">Direction Financière</span></p>
+                        <p class="text-xs text-slate-500 font-sans"><span class="tok-issuer">OCP SA</span></p>
+                      </div>
+                    </div>
+
+                    <p class="mt-6 pt-4 border-t border-slate-100 text-[11px] italic text-slate-400 font-sans flex items-center gap-1.5">
+                      <i class="fa-solid fa-circle-info"></i>Aperçu non contractuel — les données affichées proviennent du formulaire de saisie.
+                    </p>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Options & actions -->
+              <article class="card card-hover">
+                <header class="px-5 py-4 border-b border-slate-100/80 flex items-center gap-3">
+                  <span class="icon-chip"><i class="fa-solid fa-sliders"></i></span>
+                  <div>
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Options de génération</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Personnalisez la sortie documentaire</p>
+                  </div>
+                </header>
+
+                <div class="p-5 space-y-5">
+                  <div class="space-y-3">
+                    <label class="flex items-start gap-3 cursor-pointer group">
+                      <input id="optAmmc" type="checkbox" checked class="peer sr-only">
+                      <span class="mt-0.5 w-[18px] h-[18px] shrink-0 rounded border border-slate-300 bg-white flex items-center justify-center text-[10px] text-transparent peer-checked:bg-blue-700 peer-checked:border-blue-700 peer-checked:text-white transition group-hover:border-blue-400"><i class="fa-solid fa-check"></i></span>
+                      <span class="text-sm text-slate-600 leading-snug">Mentions légales AMMC</span>
+                    </label>
+                    <label class="flex items-start gap-3 cursor-pointer group">
+                      <input id="optLogo" type="checkbox" checked class="peer sr-only">
+                      <span class="mt-0.5 w-[18px] h-[18px] shrink-0 rounded border border-slate-300 bg-white flex items-center justify-center text-[10px] text-transparent peer-checked:bg-blue-700 peer-checked:border-blue-700 peer-checked:text-white transition group-hover:border-blue-400"><i class="fa-solid fa-check"></i></span>
+                      <span class="text-sm text-slate-600 leading-snug">Logo de l'émetteur</span>
+                    </label>
+                    <label class="flex items-start gap-3 cursor-pointer group">
+                      <input id="optAmort" type="checkbox" class="peer sr-only">
+                      <span class="mt-0.5 w-[18px] h-[18px] shrink-0 rounded border border-slate-300 bg-white flex items-center justify-center text-[10px] text-transparent peer-checked:bg-blue-700 peer-checked:border-blue-700 peer-checked:text-white transition group-hover:border-blue-400"><i class="fa-solid fa-check"></i></span>
+                      <span class="text-sm text-slate-600 leading-snug">Tableau d'amortissement en annexe</span>
+                    </label>
+                    <label class="flex items-start gap-3 cursor-pointer group">
+                      <input id="optBourse" type="checkbox" class="peer sr-only">
+                      <span class="mt-0.5 w-[18px] h-[18px] shrink-0 rounded border border-slate-300 bg-white flex items-center justify-center text-[10px] text-transparent peer-checked:bg-blue-700 peer-checked:border-blue-700 peer-checked:text-white transition group-hover:border-blue-400"><i class="fa-solid fa-check"></i></span>
+                      <span class="text-sm text-slate-600 leading-snug">Transmission à la Bourse de Casablanca</span>
+                    </label>
+                  </div>
+
+                  <div class="border-t border-slate-100 pt-4">
+                    <label for="signataire" class="field-label">Signataire</label>
+                    <input id="signataire" type="text" value="Direction Financière" placeholder="Direction Financière" class="field-input">
+                  </div>
+
+                  <div class="border-t border-slate-100 pt-4">
+                    <div class="flex items-center gap-2 text-xs text-slate-600">
+                      <span id="genDot" class="w-2 h-2 rounded-full shrink-0 bg-amber-500"></span>
+                      <span id="genText" class="leading-snug">Statut : prêt à générer</span>
+                    </div>
+                  </div>
+
+                  <div class="space-y-3">
+                    <button id="btnGenerate" class="emetteur-only btn-primary w-full !py-3 shadow-lg shadow-blue-700/30">
+                      <i class="fa-solid fa-wand-magic-sparkles"></i>Générer le Communiqué de Presse
+                    </button>
+                    <button id="btnExportPdf" class="btn-secondary w-full !py-3">
+                      <i class="fa-solid fa-file-pdf text-red-500"></i>Exporter en PDF
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ============ MODULE : DOCUMENTATION ============ -->
+          <section id="documentation" class="scroll-mt-24" aria-labelledby="t-documentation">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-lg bg-gradient-to-br from-navy-800 to-navy-950 text-gold-300 flex items-center justify-center shadow-sm ring-1 ring-gold-500/30"><i class="fa-solid fa-book-open"></i></span>
+                <div>
+                  <h2 id="t-documentation" class="text-lg font-bold text-navy-900 leading-tight">Documentation</h2>
+                  <p class="text-sm text-slate-500">Guide d'utilisation, formules, cadre réglementaire et glossaire obligataire</p>
+                </div>
+              </div>
+              <span class="badge-chip bg-white/80 backdrop-blur text-slate-600 ring-1 ring-slate-200">Plateforme v2.2</span>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+              <article class="card card-hover xl:col-span-2 p-5 space-y-3 reveal">
+                <details class="group rounded-xl border border-slate-200 bg-white/70 open:shadow-card transition-all duration-300 ease-in-out" open>
+                  <summary class="flex items-center gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden px-4 py-3.5 text-sm font-semibold text-navy-900">
+                    <span class="icon-chip !w-8 !h-8"><i class="fa-solid fa-rocket text-xs"></i></span>Guide de démarrage
+                    <i class="fa-solid fa-chevron-down ml-auto text-xs text-slate-400 transition-transform duration-300 group-open:rotate-180"></i>
+                  </summary>
+                  <div class="px-4 pb-4 text-sm text-slate-600 leading-relaxed">
+                    <ol class="list-decimal pl-5 space-y-1.5">
+                      <li>Saisissez les paramètres de l'émission dans <b class="text-navy-900">Nouvel Emprunt Obligataire</b>, puis cliquez sur « Enregistrer l'opération ».</li>
+                      <li>Consultez le rendement, la durée et l'échéancier dans <b class="text-navy-900">Analyse de Rendement</b> : les calculs suivent le formulaire en temps réel.</li>
+                      <li>Évaluez l'impact d'un choc de taux et les limites de concentration dans <b class="text-navy-900">Gestion des Risques</b>.</li>
+                      <li>Générez le communiqué de presse dans <b class="text-navy-900">Générer Documents</b>, puis téléchargez vos rapports dans <b class="text-navy-900">Rapports</b>.</li>
+                      <li>Archivez les pièces réglementaires dans la <b class="text-navy-900">Bibliothèque de Fichiers</b>.</li>
+                    </ol>
+                  </div>
+                </details>
+
+                <details class="group rounded-xl border border-slate-200 bg-white/70 open:shadow-card transition-all duration-300 ease-in-out">
+                  <summary class="flex items-center gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden px-4 py-3.5 text-sm font-semibold text-navy-900">
+                    <span class="icon-chip !w-8 !h-8"><i class="fa-solid fa-square-root-variable text-xs"></i></span>Formules utilisées
+                    <i class="fa-solid fa-chevron-down ml-auto text-xs text-slate-400 transition-transform duration-300 group-open:rotate-180"></i>
+                  </summary>
+                  <div class="px-4 pb-4 text-sm text-slate-600 leading-relaxed space-y-3">
+                    <div><p class="font-semibold text-navy-900">Prix et rendement actuariel</p><p class="mt-1 rounded-lg bg-navy-50/70 ring-1 ring-navy-200/60 px-3 py-2 font-mono text-xs text-navy-900">Prix = Σ C / (1+y)^k + N / (1+y)^n</p><p class="mt-1 text-xs">y est résolu par dichotomie pour égaler le prix saisi ; rendement annuel = (1+y)^f − 1, avec f le nombre de coupons par an.</p></div>
+                    <div><p class="font-semibold text-navy-900">Durées et convexité</p><p class="mt-1 rounded-lg bg-navy-50/70 ring-1 ring-navy-200/60 px-3 py-2 font-mono text-xs text-navy-900">Macaulay = Σ (k/f)·VA(flux k) / Prix &nbsp;·&nbsp; Modifiée = Macaulay / (1+y)</p></div>
+                    <div><p class="font-semibold text-navy-900">Stress de taux</p><p class="mt-1 rounded-lg bg-navy-50/70 ring-1 ring-navy-200/60 px-3 py-2 font-mono text-xs text-navy-900">ΔP / P ≈ − Durée modifiée × Δy</p></div>
+                    <div><p class="font-semibold text-navy-900">VaR et Expected Shortfall paramétriques</p><p class="mt-1 rounded-lg bg-navy-50/70 ring-1 ring-navy-200/60 px-3 py-2 font-mono text-xs text-navy-900">VaR = z(α)·σ·√h &nbsp;·&nbsp; ES = σ·φ(z)/(1−α)·√h</p></div>
+                  </div>
+                </details>
+
+                <details class="admin-only group rounded-xl border border-slate-200 bg-white/70 open:shadow-card transition-all duration-300 ease-in-out">
+                  <summary class="flex items-center gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden px-4 py-3.5 text-sm font-semibold text-navy-900">
+                    <span class="icon-chip !w-8 !h-8"><i class="fa-solid fa-key text-xs"></i></span>Configuration de l'IA
+                    <i class="fa-solid fa-chevron-down ml-auto text-xs text-slate-400 transition-transform duration-300 group-open:rotate-180"></i>
+                  </summary>
+                  <div class="px-4 pb-4 text-sm text-slate-600 leading-relaxed">
+                    <p>L'IA sert à rédiger la suite du communiqué, à pré-remplir le formulaire depuis un PDF et à commenter l'analyse de rendement. Fournisseurs pris en charge : Z.AI, OpenAI, Google Gemini et toute API compatible OpenAI. La clé est stockée uniquement dans le <code class="font-mono text-xs">localStorage</code> de votre navigateur.</p>
+                    <button type="button" data-open-api-modal class="btn-secondary mt-3 !py-2 !px-4 text-xs"><i class="fa-solid fa-gear text-blue-600"></i>Ouvrir la configuration API</button>
+                  </div>
+                </details>
+
+                <details class="group rounded-xl border border-slate-200 bg-white/70 open:shadow-card transition-all duration-300 ease-in-out">
+                  <summary class="flex items-center gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden px-4 py-3.5 text-sm font-semibold text-navy-900">
+                    <span class="icon-chip !w-8 !h-8"><i class="fa-solid fa-scale-balanced text-xs"></i></span>Cadre réglementaire (AMMC)
+                    <i class="fa-solid fa-chevron-down ml-auto text-xs text-slate-400 transition-transform duration-300 group-open:rotate-180"></i>
+                  </summary>
+                  <div class="px-4 pb-4 text-sm text-slate-600 leading-relaxed">
+                    <ul class="list-disc pl-5 space-y-1.5">
+                      <li>Loi n° 44-12 relative à l'appel public à l'épargne et aux informations exigées des personnes morales faisant appel public à l'épargne.</li>
+                      <li>Loi n° 43-12 relative à l'Autorité Marocaine du Marché des Capitaux (AMMC).</li>
+                      <li>Circulaires de l'AMMC relatives aux opérations et à l'information financière des émetteurs.</li>
+                    </ul>
+                    <p class="mt-3 text-xs text-slate-500 flex items-start gap-1.5"><i class="fa-solid fa-circle-info text-slate-400 mt-0.5"></i>Références données à titre indicatif : vérifiez les textes et versions en vigueur auprès de l'AMMC avant toute diffusion.</p>
+                  </div>
+                </details>
+              </article>
+
+              <article class="card card-hover p-5 reveal" style="--rv-delay:90ms">
+                <header class="flex items-center gap-3 pb-4 border-b border-slate-100/80">
+                  <span class="icon-chip"><i class="fa-solid fa-spell-check"></i></span>
+                  <div>
+                    <h3 class="text-sm font-bold text-navy-900 leading-tight">Glossaire obligataire</h3>
+                    <p class="text-xs text-slate-500 leading-tight mt-0.5">Recherchez un terme</p>
+                  </div>
+                </header>
+                <div class="relative mt-4">
+                  <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+                  <input id="dcSearch" type="search" placeholder="Ex. durée, spread, jouissance…" class="field-input pl-9" aria-label="Rechercher dans le glossaire">
+                </div>
+                <dl id="dcGlossary" class="mt-4 space-y-3 max-h-[26rem] overflow-auto pr-1"></dl>
+                <p id="dcEmpty" class="hidden mt-4 text-center text-sm text-slate-500">Aucun terme ne correspond à votre recherche.</p>
+              </article>
+            </div>
+          </section>
+
+          <!-- ═══ BANNIÈRE CTA — photographie (salle de conseil) + overlay sombre ═══ -->
+          <section class="relative overflow-hidden rounded-3xl shadow-lift ring-1 ring-navy-900/10 bg-navy-900 reveal">
+            <img src="https://images.unsplash.com/photo-1431540015161-0bf868a2d407?q=80&w=1800&auto=format&fit=crop"
+                 alt="Salle de conseil moderne baignée de lumière naturelle"
+                 class="absolute inset-0 w-full h-full object-cover" loading="lazy"
+                 onerror="this.onerror=null;this.src='./assets/bg-boardroom.svg'">
+            <div class="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/82 to-navy-900/45" aria-hidden="true"></div>
+            <div class="relative px-6 sm:px-10 py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+              <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-gold-300">Conformité &amp; diffusion</p>
+                <h2 class="mt-1.5 text-xl sm:text-2xl font-bold text-white leading-snug">Vos communiqués, prêts pour l'AMMC et la Bourse de Casablanca.</h2>
+                <p class="mt-1.5 text-sm text-slate-300">Génération documentaire, référentiel d'archive légale et suivi des échéances réglementaires.</p>
+              </div>
+              <a href="#referentiel" class="no-souscripteur btn-primary shrink-0">
+                <i class="fa-solid fa-folder-open" aria-hidden="true"></i>Ouvrir la bibliothèque
+              </a>
+            </div>
+          </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="border-t border-white/60 bg-white/80 backdrop-blur-xl px-4 sm:px-6 py-4 mt-auto">
+          <div class="max-w-[1500px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>© 2026 FACG-Vision — Plateforme de gestion des opérations financières · <span class="text-slate-400">Environnement Master FACG</span></p>
+            <p class="flex items-center gap-4">
+              <a href="#" data-toast="Les mentions légales seront disponibles prochainement." class="hover:text-navy-800 transition">Mentions légales</a>
+              <a href="#" data-toast="Le centre d'aide sera disponible prochainement." class="hover:text-navy-800 transition">Support</a>
+              <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-emerald-500"></i>Connexion sécurisée</span>
+            </p>
+          </div>
+        </footer>
+      </div>
+  </div>
+
+  
+  <!-- ==================== MODALE : CONFIGURATION CLÉ API IA ==================== -->
+  <div id="apiModal" class="admin-only fixed inset-0 z-[80] hidden items-center justify-center bg-navy-950/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+      <header class="px-6 py-4 bg-gradient-to-r from-navy-950 to-navy-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-lg bg-gold-500/20 text-gold-300 flex items-center justify-center ring-1 ring-gold-400/40">
+            <i class="fa-solid fa-key"></i>
+          </span>
+          <div>
+            <h3 id="apiModalTitle" class="text-sm font-bold leading-tight">Configuration API &amp; Intelligence Artificielle</h3>
+            <p class="text-[11px] text-slate-300">Connectez Z.AI, OpenAI, Gemini ou toute API compatible</p>
+          </div>
+        </div>
+        <button id="btnCloseApiModal" class="w-8 h-8 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition" aria-label="Fermer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </header>
+
+      <form id="apiConfigForm" class="p-6 space-y-4">
+        <div>
+          <label for="apiProvider" class="field-label">Fournisseur IA (Préréglage)</label>
+          <select id="apiProvider" class="field-input">
+            <option value="zai">Z.AI / Zhipu GLM (OpenAI-compatible)</option>
+            <option value="openai">OpenAI (GPT-4o / GPT-4o-mini)</option>
+            <option value="gemini">Google Gemini (API Native — clés AQ. &amp; AIza)</option>
+            <option value="custom">Personnalisé (API compatible OpenAI)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="apiEndpoint" class="field-label">URL de l'Endpoint API</label>
+          <input id="apiEndpoint" type="url" required class="field-input font-mono text-xs"
+                 placeholder="https://api.z.ai/api/paas/v4/chat/completions">
+        </div>
+
+        <div>
+          <label for="apiModel" class="field-label">Nom du Modèle</label>
+          <input id="apiModel" type="text" required class="field-input font-mono text-xs"
+                 placeholder="glm-4.5-flash">
+        </div>
+
+        <div>
+          <label for="apiKey" class="field-label">Clé API (Stockée localement dans votre navigateur)</label>
+          <div class="relative">
+            <input id="apiKey" type="password" required class="field-input pr-10 font-mono text-xs"
+                   placeholder="Collez votre clé API ici…" autocomplete="off">
+            <button type="button" id="btnToggleApiKey" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy-800 transition" aria-label="Afficher ou masquer la clé">
+              <i class="fa-solid fa-eye text-xs"></i>
+            </button>
+          </div>
+          <p class="field-hint"><i class="fa-solid fa-lock text-emerald-500"></i>Enregistrée uniquement dans <code>localStorage</code> sur cet appareil.</p>
+          <p class="field-hint"><i class="fa-solid fa-user-shield text-blue-600"></i>Clé centralisée : utilisée de façon transparente par les Espaces Émetteurs, jamais affichée côté émetteur.</p>
+        </div>
+
+        <div id="apiTestResult" class="hidden rounded-xl px-4 py-2.5 text-xs font-medium"></div>
+
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" id="btnTestApi" class="btn-secondary !py-2 !px-4 text-xs">
+            <i class="fa-solid fa-plug-circle-check text-blue-600"></i>Tester la connexion
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnClearApi" class="text-xs font-semibold text-red-600 hover:underline px-2 py-1">Effacer</button>
+            <button type="submit" class="btn-primary !py-2 !px-5 text-xs">
+              <i class="fa-solid fa-floppy-disk"></i>Enregistrer
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE : APERÇU DE FICHIER ==================== -->
+  <div id="filePreviewModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-navy-950/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="filePreviewTitle">
+    <div class="w-full max-w-4xl h-[85vh] rounded-2xl bg-white shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <header class="px-5 py-3.5 bg-navy-950 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i class="fa-solid fa-file-lines text-gold-300"></i>
+          <h3 id="filePreviewTitle" class="text-sm font-bold truncate">Aperçu du document</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnPreviewDownload" class="inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 px-3 py-1.5 text-xs font-semibold transition">
+            <i class="fa-solid fa-download"></i>Télécharger
+          </button>
+          <button id="btnClosePreviewModal" class="w-8 h-8 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition" aria-label="Fermer l'aperçu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </header>
+      <div id="filePreviewBody" class="flex-1 bg-slate-100 overflow-auto p-4 flex items-center justify-center"></div>
+    </div>
+  </div>
+
+  <!-- Conteneur des notifications -->
+  <div id="toasts" class="fixed top-4 right-4 z-[60] flex flex-col items-end gap-2" aria-live="polite"></div>
+
+  <!-- Infobulle des graphiques -->
+  <div id="chartTip" class="pointer-events-none fixed z-[70] opacity-0 transition-opacity duration-150 rounded-lg bg-navy-950 text-white text-xs font-semibold px-2.5 py-1.5 shadow-lift whitespace-nowrap"></div>
+
+  <script src="./js/app.js"></script>
+
+  <!-- ==================== MODULE PWA (HORS LIGNE & INSTALLATION) ==================== -->
+  <div id="pwaOfflineToast" role="status" aria-live="polite"
+       style="display:none;position:fixed;bottom:16px;left:16px;z-index:9998;max-width:360px;padding:10px 14px;border-radius:12px;background:#102a43;color:#f8fafc;border:1px solid rgba(201,162,39,0.5);box-shadow:0 12px 30px rgba(7,15,29,0.35);font-family:Inter,system-ui,sans-serif;font-size:12px;line-height:1.4;align-items:center;gap:10px;">
+    <span id="pwaOfflineDot" style="width:9px;height:9px;border-radius:9999px;background:#f59e0b;flex-shrink:0;display:inline-block;"></span>
+    <span id="pwaOfflineMsg">Mode hors ligne actif — Vos données et modules restent disponibles.</span>
+  </div>
+
+  <div id="pwaInstallBanner"
+       style="display:none;position:fixed;bottom:16px;right:16px;z-index:9999;max-width:340px;padding:12px 14px;border-radius:14px;background:#0b1f33;color:#ffffff;border:1px solid rgba(201,162,39,0.55);box-shadow:0 16px 36px rgba(7,15,29,0.42);font-family:Inter,system-ui,sans-serif;align-items:center;gap:12px;">
+    <div style="width:36px;height:36px;border-radius:9px;background:#102a43;border:1px solid rgba(230,207,138,0.45);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#e6cf8a;flex-shrink:0;">FV</div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:12px;font-weight:700;color:#ffffff;">Installer FACG-Vision</div>
+      <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Accès direct sur votre appareil, même hors ligne.</div>
+    </div>
+    <button id="pwaInstallBtn" type="button"
+            style="background:#c9a227;color:#0b1f33;border:none;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">
+      Installer
+    </button>
+    <button id="pwaDismissBtn" type="button" aria-label="Fermer"
+            style="background:transparent;color:#94a3b8;border:none;font-size:16px;line-height:1;cursor:pointer;padding:2px 4px;">
+      &times;
+    </button>
+  </div>
+
+  <script src="./js/pwa.js"></script>
+
+<script src="./js/state-extract.js"></script>
+</body>
+</html>
